@@ -94,6 +94,9 @@ _ANSWERS = {
     # Answers of the light normalization that only a Modern list heads.
     "ἐκδίδωι": ("εκδίδω", "ἐκδίδωμι", "byzantine"),
     "ανεβαινει": ("ανεβαίνω", "αναβαίνω", "byzantine"),
+    # ... and one written with an ι adscript but no polytonic mark.
+    "κατακρατήσωι": ("κατακρατώ", "κατακρατέω", "byzantine"),
+    "κατακρατήσωι\u00b4": ("κατακρατώ", "κατακρατέω", "byzantine"),
     # A compound answer that a reading replaces under NOUN only (an
     # invented word).
     "λογείαν": ("λογεία", "λογεύω", "tagged:NOUN"),
@@ -203,6 +206,32 @@ def test_polytonic_words_take_ancient_heads(monkeypatch):
     assert model.lemmatize("ἐκδίδωι") == "εκδίδω"
 
 
+def test_iota_adscript_words_take_ancient_heads(monkeypatch):
+    model, calls = _stub(monkeypatch, _ANSWERS)
+    monkeypatch.setattr(model, "_is_ancient_headword",
+                        lambda lemma: lemma == "κατακρατέω", raising=False)
+    monkeypatch.setattr(core, "_lexical_heads",
+                        lambda lang: frozenset({"κατακρατώ"}))
+    monkeypatch.delattr(model, "_is_lexical_head")
+    # κατακρατήσωι has no polytonic mark, but its ι adscript is no Modern
+    # spelling: the Modern head of the light normalization goes to the
+    # guess.
+    assert model.lemmatize("κατακρατήσωι") == "κατακρατέω"
+    # The same with a stray mark after it, as the tagged calls read it.
+    assert model.lemmatize_batch(["κατακρατήσωι\u00b4"]) == ["κατακρατέω"]
+    model.lang = "el"
+    assert model.lemmatize("κατακρατήσωι") == "κατακρατώ"
+
+
+def test_iota_adscript_ending():
+    for word in ("κατακρατήσωι", "ἀπάντηι", "Μακάριωι", "ΤΩΙ", "τῶι",
+                 "λόγωι’"):
+        assert core._ends_in_iota_adscript(word), word
+    for word in ("πρωί", "πρωϊ", "λόγῳ", "καί", "ἦϊ", "ι", "ωιδή", "",
+                 "χώραι", "ΚΑΙ", "και", "ἀγαθοί", "λόγοι"):
+        assert not core._ends_in_iota_adscript(word), word
+
+
 def test_a_tagged_reading_stands_under_its_tag(monkeypatch):
     model, calls = _stub(monkeypatch, _ANSWERS)
     # A reading replaced the answer under NOUN: it stands before a guess
@@ -270,6 +299,78 @@ def test_participle_head_twins():
     # left out of the heads above), and an -έω verb's own forms keep it.
     assert twin("διιστωντες", "διιστάω") == "διιστάω"
     assert twin("αποδουντες", "ἀποδέω") == "ἀποδέω"
+
+
+def test_uncontracted_eo_compounds():
+    for lemma in ("νέω", "ἀπονέω", "παρανέω", "ἐννέω", "ὑπονέω", "ἐκνέω",
+                  "ἀναπλέω", "ἐκπνέω", "ἐμπνέω", "συμπλέω", "ἐπεκπλέω",
+                  "παρεκπλέω", "διεκπλέω", "διαναπνέω", "καταντιπνέω",
+                  "ἐξαναπλέω", "ξυμπλέω", "ξυννέω"):
+        assert core._uncontracted_eo_compound(lemma), lemma
+    # Verbs that end in -νέω, -πλέω or -πνέω but are of other stems: πονέω,
+    # ὑμνέω and their compounds (καταπονέω could be split κατ-απο-νέω,
+    # προσυμνέω προ-συμ-νέω, so these test the rule that leaves them out),
+    # κινέω, ἐπαινέω, ἀποκνέω, εὐοπλέω.
+    for lemma in ("καταπονέω", "διαπονέω", "προσυμνέω", "πονέω", "ἐκπονέω",
+                  "ὑμνέω", "ἐξυμνέω", "κινέω", "φρονέω", "ἐπαινέω",
+                  "καταινέω", "ἀσθενέω", "ἀποκνέω", "εὐοπλέω", "ὀκνέω",
+                  "διακονέω"):
+        assert core.strip_accents(lemma).endswith(
+            ("νεω", "πλεω", "πνεω")), lemma
+        assert not core._uncontracted_eo_compound(lemma), lemma
+    # Known misses: compounds whose first part is no preverb, and the
+    # poetic ἀμπνέω and παρπνέω.
+    for lemma in ("δυσπνέω", "πυρπνέω", "ἀμπνέω", "παρπνέω"):
+        assert not core._uncontracted_eo_compound(lemma), lemma
+    # Other endings, among them θέω, ῥέω and χέω, which are left out.
+    for lemma in ("ἀπορέω", "ἀνθέω", "ἀπονοέω", "ἀναπλόω", "ἐπιπροσθέω",
+                  "ἐπιθέω", "προχέω", "ἐκχέω", "ἐπιρρέω", "ἀναρρέω", "ῥέω",
+                  "", "νε"):
+        assert not core._uncontracted_eo_compound(lemma), lemma
+
+
+def test_contract_twins_never_give_uncontracted_verbs(monkeypatch):
+    model = core.Dilemma.__new__(core.Dilemma)
+    model._dictionary_heads = frozenset({"ἀναπλόω", "ἀναπλέω", "ἀξιόω",
+                                         "ἀξιέω", "παρανοέω"})
+    counts = {"ἀναπλόω": 5, "ἀναπλέω": 50, "ἀξιόω": 5, "ἀξιέω": 50}
+    monkeypatch.setattr(
+        model, "attestation",
+        lambda head: ({"source_counts": {"glaux": counts[head]}}
+                      if head in counts else None), raising=False)
+    # The better attested spelling of a contract verb, but never one of
+    # νέω's kin, which have no -ου- (the enclitic step's choice).
+    assert model._better_attested_contract_twin("ἀξιόω") == "ἀξιέω"
+    assert model._better_attested_contract_twin("ἀναπλόω") == "ἀναπλόω"
+    # An -ουντ- form read as an -άω verb of another stem reads the -όω or
+    # -έω of its own letters that a list heads; for one of νέω's kin, the
+    # -οέω or -όω twin, or nothing.
+    monkeypatch.setattr(model, "_is_ancient_headword",
+                        lambda lemma: lemma in {"παρανέω", "ἀποπλέω"},
+                        raising=False)
+    assert model._contract_participle_verb("παρανοῦντες", "ἀνάω") == "παρανοέω"
+    assert model._contract_participle_verb("ἀποπλοῦντες", "ἀνάω") is None
+
+
+def test_contracted_ou_twins(monkeypatch):
+    model = core.Dilemma.__new__(core.Dilemma)
+    model._dictionary_heads = frozenset({"ἀπονοέω", "ἀναπλόω", "ἐννοέω",
+                                         "ἐκπνοέω", "ἐκπνόω"})
+    counts = {"ἐκπνοέω": 3, "ἐκπνόω": 12}
+    monkeypatch.setattr(
+        model, "attestation",
+        lambda head: ({"source_counts": {"glaux": counts[head]}}
+                      if head in counts else None), raising=False)
+    twin = model._contracted_ou_twin
+    assert twin("ἀπονέω") == "ἀπονοέω"
+    assert twin("ἐννέω") == "ἐννοέω"
+    assert twin("ἀναπλέω") == "ἀναπλόω"
+    # Both twins headed: the better attested.
+    assert twin("ἐκπνέω") == "ἐκπνόω"
+    # No twin the dictionaries head: no answer.
+    assert twin("ἀποπλέω") is None
+    # Not a verb in -έω.
+    assert twin("ἀπονέομαι") is None
 
 
 def test_inner_calls_read_in_one_pass(monkeypatch):
@@ -429,6 +530,41 @@ _PARTICIPLE_TWINS = [
     ("συνιστῶντος", "VERB", "συνίστημι"), ("ἐφιστῶντες", "VERB", "ἐφίστημι"),
     ("ἀποδῶσαι", "VERB", "ἀποδίδωμι"), ("ἐκδώσας", "VERB", "ἐκδίδωμι"),
 ]
+
+
+# (form, UPOS, lemma): -ουντ- participles whose nominative's row reads a
+# verb that does not contract ε with ο (_uncontracted_eo_compound), and
+# some that the rule leaves alone.
+_CONTRACTED_OU_TWINS = [
+    ("παρανοῦντες", "VERB", "παρανοέω"), ("ἀπονοῦντος", "VERB", "ἀπονοέω"),
+    ("διανοῦντα", "VERB", "διανοέω"), ("ἐπινοῦντα", "VERB", "ἐπινοέω"),
+    ("ὑπονοῦντες", "VERB", "ὑπονοέω"),
+    ("ἔννοῦντες", "VERB", "ἐννοέω"), ("ἀναπλοῦντες", "VERB", "ἀναπλόω"),
+    # Not νέω's kin: πονέω's compounds, and θέω, ῥέω and χέω, which late
+    # Greek contracts, keep their verbs.
+    ("καταπονούντος", "VERB", "καταπονέω"),
+    ("ἐπιπροσθοῦντας", "VERB", "ἐπιπροσθέω"),
+    ("ἐπιρροῦντες", "VERB", "ἐπιρρέω"), ("προχοῦντας", "VERB", "προχέω"),
+]
+
+
+@pytest.mark.slow
+def test_contracted_ou_participles():
+    model = _model()
+    words = [w for w, _, _ in _CONTRACTED_OU_TWINS]
+    tags = [u for _, u, _ in _CONTRACTED_OU_TWINS]
+    want = [lemma for _, _, lemma in _CONTRACTED_OU_TWINS]
+    assert model.lemmatize_batch_pos(words, tags, guess=False) == want
+    assert model.lemmatize_batch_pos(words, tags) == want
+    assert model.lemmatize_batch(words, guess=False) == want
+    assert model.lemmatize_batch(words) == want
+    assert [model.lemmatize(w) for w in words] == want
+    assert [model.lemmatize_pos(w, u) for w, u in zip(words, tags)] == want
+    assert [model.lemmatize_verbose(w)[0].lemma for w in words] == want
+    # No -οέω or -όω twin of ἐκπνέω is headed: no answer without guessing,
+    # where 1.3.32 read ἐκπνέω.
+    assert model.lemmatize_batch(["ἐκπνοῦντες"], guess=False) == [None]
+    assert model.lemmatize_pos("ἐκπνοῦντες", "VERB", guess=False) is None
 
 
 @pytest.mark.slow

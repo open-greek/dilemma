@@ -22,7 +22,7 @@ new readings are in the code (the crasis table and the reviewed rows), as in
 - **Corpus vocabulary** (the 971,847 forms of the `corpus-2026-11-28` form
   table read with `Dilemma(lang="grc", skip_numeral_ordinals=True).lemmatize_batch()`,
   counted by corpus tokens):
-  - **Without guessing:** 50 forms (624 tokens) change. 49 (623 tokens)
+  - **Without guessing:** 53 forms (633 tokens) change. 52 (632 tokens)
     change their lemma and one (`περιειλημένους`, 1 token) gets one; none
     loses its answer.
     - The crasis words and reviewed rows of the list under Fixed: `κᾀκ`,
@@ -37,14 +37,16 @@ new readings are in the code (the crasis table and the reviewed rows), as in
       `συνιστῶντος` `συνίστημι` (17, was `συνιστάω`), `διιστῶντες` (11) and
       the other forms of `διίστημι`, `ἀποδῶσαι` `ἀποδίδωμι` (7, was
       `ἀποδέω`).
+    - 3 `-ουντ-` participles (9 tokens): `παρανοῦντα` and `παρανοῦντες`
+      `παρανοέω`, `ἀπονοῦντος` `ἀπονοέω` (were `παρανέω` and `ἀπονέω`).
   - **With guessing:** over the 877,545 forms (62.8 million tokens) that a
-    call without guessing answers in either version, 768 forms (4,367
+    call without guessing answers in either version, 765 forms (4,361
     tokens) change their lemma. Over a random 20,000 of the other 94,302
     (86,833 tokens), none changes. By what answers before the guess:
 
     | What answers | Forms | Tokens | Examples |
     |---|---|---|---|
-    | The light Byzantine normalization | 258 | 1,398 | `πρώιην` `πρῴην` (was `πρώϊος`), `εσθ` `εἰμί` (was `ἐσθίω`) |
+    | The light Byzantine normalization | 255 | 1,392 | `πρώιην` `πρῴην` (was `πρώϊος`), `εσθ` `εἰμί` (was `ἐσθίω`) |
     | The participle step | 382 | 1,129 | `ήλθασιν` `ἔρχομαι` (was `λανθάνω`), `δεχθέντα` `δέχομαι` (was `δείκνυμι`) |
     | Words in capitals | 51 | 968 | `ΣΤΟΒΑΙΟΥ` `Στοβαῖος` (612, was `Υ`) |
     | Crasis words | 57 | 816 | `τοὔστιν` `εἰμί` (97, was `ὅστις`), `κᾄπειτ` `ἔπειτα` (64) |
@@ -54,7 +56,7 @@ new readings are in the code (the crasis table and the reviewed rows), as in
 - **Corpus annotations, without guessing** (the 3,138,116 token and UPOS
   pairs of the `corpus-2026-11-28` annotations read with
   `Dilemma(lang="all", resolve_articles=True).lemmatize_batch_pos(guess=False)`):
-  2,955 pairs (4,649 tokens) change. 1,285 pairs (2,891 tokens) change their
+  2,971 pairs (4,672 tokens) change. 1,301 pairs (2,914 tokens) change their
   lemma, 1,669 pairs (1,757 tokens) that had no answer get one, and one
   (`πολ-λάχις` NOUN, 1 token, was `πολλάκις`) loses its answer.
   - **Words divided at a line end** make 2,842 of the pairs (3,606 tokens),
@@ -64,21 +66,21 @@ new readings are in the code (the crasis table and the reviewed rows), as in
     answers: `αὐ-τοῦ` PRON and ADJ `αὐτός` (102 tokens, was the adverb
     `αὐτοῦ`), `ἡμέ-ρας` `ἡμέρα` (was `ἡμέρας`), `φαίνε-ται` `φαίνω` (was
     `φαίνεται`), `καθά-περ` `καθάπερ` (was `καθά`).
-  - **The other 113 pairs** (1,043 tokens) are the crasis words, reviewed
+  - **The other 129 pairs** (1,066 tokens) are the crasis words, reviewed
     rows and participles above: `κᾀκ`, `κἄκ` and `κἂκ` `ἐκ` (614 tokens),
     `κᾀξ` `ἐκ` (125), `τοὔναντίον`, `τοὔναντιον` and `τἀναντίον` `ἐναντίος`
-    (55), 38 participles of `-ίστημι` and `-δίδωμι` verbs (96), `κᾒν` `ἐάν`
-    (15), `ταὐτην` `οὗτος` (14), `κᾀκτὸς` `ἐκτός` (14), `κἆτα` and `κᾆτα`
-    `εἶτα` (9). `κἀνιδρύουσα`, `περιειλημένους` and `περιειλημένηϲ` get an
+    (55), 38 participles of `-ίστημι` and `-δίδωμι` verbs (96), 16 `-ουντ-`
+    participles that read `-νοέω` and `ἀναπλόω` (23), `κᾒν` `ἐάν` (15),
+    `ταὐτην` `οὗτος` (14), `κᾀκτὸς` `ἐκτός` (14), `κἆτα` and `κᾆτα` `εἶτα`
+    (9). `κἀνιδρύουσα`, `περιειλημένους` and `περιειλημένηϲ` get an
     answer.
 - **Corpus annotations, with guessing** (`lemmatize_batch_pos()` with
   `guess=True`, the annotations' own call):
-  - **Over the 1,910,227 pairs** (79.7 million tokens) that 1.3.32 answers
-    without guessing, with the reviewed `κἀνιδρύουσα`, 7,338 pairs (13,180
-    tokens) change. 7,321 pairs (13,159 tokens) change their lemma, 17
-    pairs (21 tokens) that had no answer get one, and none loses its
-    answer.
-  - **Over a random 20,000 of the other 1,227,889 pairs** (30,383 tokens),
+  - **Over the 1,910,226 pairs** (79.7 million tokens) that 1.3.32 answers
+    without guessing, 7,321 pairs (13,157 tokens) change. 7,304 pairs
+    (13,136 tokens) change their lemma, 17 pairs (21 tokens) that had no
+    answer get one, and none loses its answer.
+  - **Over a random 20,000 of the other 1,227,890 pairs** (30,383 tokens),
     78 pairs (81 tokens) change. All are tokens with a hyphen, which the
     model now reads joined: mostly its copy of the word, now without the
     hyphen; `εἶ-χοι` `ἔχω`, was `ἔοικα`.
@@ -91,28 +93,39 @@ new readings are in the code (the crasis table and the reviewed rows), as in
 
     | What answers | Pairs | Tokens | Examples |
     |---|---|---|---|
-    | Words divided at a line end, read joined under their tag | 4,136 | 5,976 | `πάν-των` `πᾶς` (was `πάσσω`), `οὕ-τως` `οὕτως` (was `οὖς`), `δύ-ναμιν` `δύναμις` (was `δύω`) |
-    | The participle step | 1,368 | 2,040 | `ήλθασιν` `ἔρχομαι`, `καταγόντες` `κατάγω` (was `κατάγνυμι`), `συνιστῶντος` `συνίστημι` |
+    | Words divided at a line end, read joined under their tag | 4,138 | 5,978 | `πάν-των` `πᾶς` (was `πάσσω`), `οὕ-τως` `οὕτως` (was `οὖς`), `δύ-ναμιν` `δύναμις` (was `δύω`) |
+    | The participle step | 1,356 | 2,023 | `ήλθασιν` `ἔρχομαι`, `καταγόντες` `κατάγω` (was `κατάγνυμι`), `συνιστῶντος` `συνίστημι` |
     | Crasis words | 180 | 1,992 | `κᾀπὶ` `ἐπί` (739, was `Ἀπί`), `τοὔστιν` and `τοὔστι` `εἰμί` (162), `κᾀκ` `ἐκ` |
-    | The light Byzantine normalization | 634 | 1,190 | `λεπτῶι` `λεπτός` (was `λεπτίζω`), `Ὁμήρωι` `Ὅμηρος` |
+    | The light Byzantine normalization | 629 | 1,184 | `λεπτῶι` `λεπτός` (was `λεπτίζω`), `Ὁμήρωι` `Ὅμηρος` |
     | A row, a POS cell or a reviewed row | 520 | 989 | mostly accents: `ἀγεννῆς` `ἀγεννής`, `ἀπυστος` `ἄπυστος` |
     | Words in capitals | 275 | 682 | `ΦΙΛΟΣΤΡΑΤΟΥ` `Φιλόστρατος` (118, was `ΚΟ`) |
-    | Tokens with a hyphen that are not joined, by the light normalization | 134 | 200 | `τοῦ-του` `οὗτος` (was `τοῦτος`), `οὐ-χ` `οὐ` |
+    | Tokens with a hyphen that are not joined, by the light normalization | 132 | 198 | `τοῦ-του` `οὗτος` (was `τοῦτος`), `οὐ-χ` `οὐ` |
     | The enclitic step | 69 | 85 | |
     | Readings of 1.3.32 that replaced an outranked step's answer, and a tagged reading | 22 | 26 | `προυφεστὼς` `προϋφίστημι` (was `προφύω`) |
 
-    Of the light normalization's changes, 491 pairs (757 tokens) are words
+    Of the light normalization's changes, 486 pairs (751 tokens) are words
     written with ι adscript; many of the others are stray letters and
     numerals that read nothing right either way (`ῡ` NUM `ὐ`, was `ἥς`).
 - **What was read.** In the tagged reading with guessing:
   - the 300 largest changes, the 201 pairs whose answer changed after the
-    version the second review read, and every pair whose answer changed
-    after the third and fourth reviews;
-  - a random 200: 80 divided words, 60 participles and 60 light
-    normalizations. Where one of the two answers is right, the new one is
-    right in 57 against 3, 22 against 4 and 27 against 6;
+    version the second review read, and every pair whose answer changed after
+    the third, fourth, sixth and seventh reviews. After the sixth, 21 pairs
+    (29 tokens) changed: the `-ουντ-` participles read as `-νοέω` again,
+    `ἐπινοῦντες` `ἐπινοέω` (Photius; was `ἐπινέω`), `ἀναπλοῦντες` and
+    `ἀναπλοῦντος` `ἀναπλόω`, and five words ending in `ωι` or `ηι` that read
+    a Modern head and now read the guess: `κατακρατήσωι` `κατακρατέω` and
+    `ανωτερωι` ADJ `ἀνώτερος` (was `ανωτέρω`), most likely κατακρατῆσαι and
+    ἀνώτεροι misread, whose lemmas these are, `παδήι` `παδάω` (Sophron's
+    Doric παδῇ, not the Modern name `Πάδης`), and two misprints wrong either
+    way, `Φέλωι` PROPN `φέλων` (Φόλῳ; was `φελώ`) and `διαιρέσωι` NOUN
+    `διαιρέω` (ἐν διαιρέσει; was `διαιρώ`). After the seventh, none changed;
+  - a random 200, drawn from the version the sixth review read: 80 divided
+    words, 60 participles and 60 light normalizations. Where one of the two
+    answers is right, the new one is right in 57 against 3, 22 against 4 and
+    27 against 6;
   - a random 50 of the changes among the pairs only 1.3.33 answers without
-    guessing: 27 against 3;
+    guessing, of the same version: 27 against 3 (no answer there changed
+    after it);
   - an earlier sample of 45 rows and POS cells, which mostly fix accents but
     give a capitalized name for some lowercase nouns (`δρόμωνος` NOUN
     `Δρόμων`, 40 tokens with `δρόμωνι`), and of 30 enclitic answers, about
@@ -120,7 +133,11 @@ new readings are in the code (the crasis table and the reviewed rows), as in
   - every heavy normalization of a word in capitals.
 
   In the untagged reading with guessing, the 50 largest changes (the new
-  answer right in 32 against 4) and a random 60 (38 against 3). Without
+  answer right in 32 against 4), a random 60 (38 against 3), and the 6
+  forms (15 tokens) that changed after the sixth review: the three
+  participles of the untagged table, `παδήι` and `Φέλωι` as above, and
+  `σούρηι` `σούρα` (was the Modern `Σούρη`), a corrupt word in a fragment
+  of Socrates of Rhodes that neither reads. Without
   guessing: every change of the untagged table, every change of the tagged
   reading outside the divided words, and a random 100 of the divided ones.
 
@@ -134,8 +151,10 @@ new readings are in the code (the crasis table and the reviewed rows), as in
   distinct annotation pairs, with a fresh model and chunks of 2,000. The
   runs went in pairs, back to back, 1.3.32 first: 440 and 429 s, 442 and
   431 s (the code the third review read), 435 and 445 s (the code the
-  fourth read), and 524 and 435 s (the code the fifth read, which differs
-  from this only in that review's small changes). The machine was shared.
+  fourth read), and 524 and 435 s (the code the fifth read). The fixes
+  made after the fifth review were not timed: they add a test of a few
+  letters to the participle step and to the check of the open words. The
+  machine was shared.
   At this size the second reading of the open words does not show.
 - **Benchmarks.** `bench_fast` gives AG 99.7%, Katharevousa 95.6% and Demotic
   96.0%, as in 1.3.32, and the regression gate passes. `eval_dbbe.py` equiv
@@ -150,7 +169,7 @@ new readings are in the code (the crasis table and the reviewed rows), as in
     NOUN `ὕψος` (were `μοναχέω`, `πύθω` and `ὑψόω`);
   - broken: `λαβηι`, tagged NOUN, reads `λαβή` where the reference has
     `λαμβάνω`, as 1.3.32 read it.
-- **Review.** Five independent reviews were made, each by a fresh read-only
+- **Review.** Eight independent reviews were made, each by a fresh read-only
   session given the diff, the issue texts and the change files, not the
   conclusions drawn from them.
   - **The first** led to five changes: divided words read joined under
@@ -213,6 +232,54 @@ new readings are in the code (the crasis table and the reviewed rows), as in
     (`ὡς-τ’` is joined), and after a lunate or capital sigma as well
     (`μαϲ-ε`); and three more of the known gaps below (`ὡς-τε`, `κατας-ὸί`,
     untagged divided words).
+  - **A sixth**, of the whole branch, measured both versions again with full
+    runs and found the figures of the branch as stated. It found one class of
+    new wrong answers: `-ουντ-` participles of `-νοέω` verbs that the
+    participle step read as `-νέω` before the guess (14 pairs, 20 tokens, such
+    as `παρανοῦντες` `παρανέω` and `ἔννοῦντες` `ἐννέω`, where the guess of
+    1.3.32 gave `-νοέω`; its count includes `ἐν-νοῦν` ADV, which reads a POS
+    cell of `ἐννοῦν` and was `ἔνειμι`). It doubted two rows (`κἆλλον`, which
+    is `μᾶλλον` misread, and `ἐπινούντες` in Mansi), listed smaller misses in
+    its random sample (`κλῆροντι` NOUN `κληρόω`, `κατακρατήσωι` the Modern
+    `κατακρατώ`, `ἀπάντηι` `ἀπάντομαι`, `Μακάριωι` PROPN `μακάριος`), and
+    judged the new answer right in about 18 against 7 of that sample's other
+    changes with guessing. It also found that `docs/design.md` still described
+    the old order. This led to the rule for `-ουντ-` participles below (the
+    other 13 pairs read `-νοέω` again), the rule for words ending in an ι
+    adscript, more known gaps (among them both rows, which read the letters as
+    printed), and the order described anew in `docs/design.md` and the README.
+    Taking `κἆλλον` out of the crasis table was tried; it then read `εἴλλω`
+    with guessing too.
+  - **A seventh**, of the changes made after the sixth, found no crash and no
+    answer made worse in the measurements. It found that most places of the
+    `-ουντ-` participles named under Fixed are other words misread, which is
+    now said there; that the README misdescribed which words go to the guess;
+    that the untagged calls did not see the ι adscript of a word with a stray
+    mark after it (`κατακρατήσωι´`), as the tagged calls did; that the veto of
+    a misaccented nominative, the rule for `-ουντ-` forms read as `-άω` verbs
+    and the enclitic step's choice between `-όω` and `-έω` could still give
+    one of `νέω`'s kin; that the rule for elided preverbs missed `διαναπνέω`
+    and `καταντιπνέω`; that some tests proved less than their comments said;
+    and that some figures and words were stale (the pairs 1.3.32 does not
+    answer are 1,227,890; the Speed paragraph; two pairs with a hyphen, which
+    a new count of the table of what answers, made the same way for the
+    version the sixth review read, puts among the divided words rather than
+    under the light normalization). These were fixed, and the rule for elided
+    preverbs gave way to one that leaves out `πονέω` and its compounds. It
+    also found `νοῦν` VERB `νέω`, a treebank cell of 1.3.32, now under Known
+    gaps. These fixes change no answer in the measurements above.
+  - **An eighth**, a short one of those fixes, found no crash and no new wrong
+    answer. It found that the preverbs lacked the Old Attic ξυν- (`ξυμπλέω`,
+    `ξυννέω`), now added; that three of the fixes had no test, and two of them
+    now have one (the veto has none, as no word was found that reaches it);
+    that a test counted the known miss `δυσπνέω` among the verbs of other
+    stems; and some wording, now mended. Of the 1,480 heads of the
+    dictionaries and word lists that end in `-νέω`, `-πλέω` or `-πνέω`, the
+    rule now takes no verb of another stem (it took `προσυμνέω` until `ὑμνέω`
+    was left out too), only some noun forms of the same letters (`νεῷ`,
+    `πλέῳ`). The last two changes, ξυν- and `ὑμνέω`, came after the
+    measurements; they touch only those three verbs, of which the corpus has
+    no `-ουντ-` form.
 
 ### Fixed
 
@@ -229,9 +296,11 @@ new readings are in the code (the crasis table and the reviewed rows), as in
     is no word that a list of Ancient or Modern heads has (`ὑπηχῶι`
     `ὑπηχῶ`, the guess `ὑπηχέω`), or only a Modern list has while the word
     is written with a breathing, a circumflex, a grave or an iota
-    subscript and `lang` is not `"el"` (`ἐκδίδωι` `εκδίδω`, the guess
-    `ἐκδίδωμι`), or, in a tagged call, plainly disagrees with the tag
-    (`λέγωι` VERB `λέγος`, the guess `λέγω`).
+    subscript, or ends in `ωι` or `ηι` with an unmarked ι (an ι adscript;
+    Modern Greek writes `πρωί`), and `lang` is not `"el"` (`ἐκδίδωι`
+    `εκδίδω`, the guess `ἐκδίδωμι`; `κατακρατήσωι` `κατακρατώ`, the guess
+    `κατακρατέω`), or, in a tagged call, plainly disagrees with
+    the tag (`λέγωι` VERB `λέγος`, the guess `λέγω`).
 
   **What now comes before a guess:** a table row, the crasis table, a
   reviewed reading, a reading of 1.3.32 that replaces the answer (crasis,
@@ -302,6 +371,45 @@ new readings are in the code (the crasis table and the reviewed rows), as in
   The twin must be a head of the edited dictionaries (LSJ, the DGE,
   Cunliffe, the LBG); GLAUx and Diorisis attest each far more than the late
   spelling (`συνίστημι` 6,561 tokens, `συνιστάω` 106).
+- **`-ουντ-` participles are not read as `νέω`, `πλέω` and `πνέω`.**
+  These verbs and their compounds contract ε only with ε and ει, so their
+  participles are `νέοντ-`, `πλέοντ-`, `πνέοντ-` (Smyth 397). Where
+  the participle step finds that the nominative's row of an `-ουντ-` form
+  reads one of them, or reads an `-άω` verb whose `-έω` twin is one of
+  them, it reads the `-οέω` or `-όω` of the same stem that an edited
+  dictionary heads, and gives no answer if there is none, so that the guess
+  answers:
+  - `παρανοῦντες`, `ἀπονοῦντος`, `διανοῦντα`, `ἐπινοῦντα`, `ὑπονοῦντες` and
+    `ἔννοῦντες` read `παρανοέω`, `ἀπονοέω`, `διανοέω`, `ἐπινοέω`, `ὑπονοέω`
+    and `ἐννοέω`;
+  - `ἀναπλοῦντες` and `ἀναπλοῦντος` read `ἀναπλόω`, unfold (Damascius, De
+    principiis: οὐ συναιροῦντες, ἀλλὰ ἀναπλοῦντες τὰ πάντα; Proclus, In
+    Timaeum), not `ἀναπλέω`.
+
+  `θέω`, `ῥέω` and `χέω` are left out: verbs made from a stem in -θ- look
+  like compounds of `θέω` (`ἐπιπροσθοῦντας` reads `ἐπιπροσθέω`, from
+  ἐπίπροσθεν), and late Greek contracts `ῥέω` and `χέω` (οἱ ἐπιρροῦντες
+  καὶ τιμηθέντες; Basil of Seleucia's Ῥώμης ἐπιρροῦντος αὐτῇ;
+  ἀντλοῦντας ἢ προχοῦντας, in the scholia on Aristides), so `ἐπιρροῦντες`
+  keeps `ἐπιρρέω`. `πονέω`, `ὑμνέω` and their compounds are none of them,
+  so that `καταπονούντος` keeps `καταπονέω`, though κατ-απο-νέω could be
+  read in its letters (and προ-συμ-νέω in `προσυμνέω`). The preverbs
+  include the Old Attic ξυν- (`ξυμπλέω`). Compounds whose first part is
+  no preverb (`δυσπνέω`, `πυρπνέω`, `πυριπνέω`) and the poetic `ἀμπνέω`
+  and `παρπνέω` are not recognized. Neither the choice of the enclitic
+  step between an `-όω` and an `-έω` spelling nor the rule that reads an
+  `-ουντ-` form taken for an `-άω` verb as `-όω` or `-έω` gives one of
+  these verbs, and the row of a misaccented nominative that reads one of
+  them vetoes as the verb the step reads for it.
+
+  Most places of the participles above that change in the corpus are
+  other words misread, where no reading of the letters is right and the
+  guess of 1.3.32 gave the same `-νοέω`: `παρανοῦντες` stands for
+  παραινοῦντες in two homilies of Chrysostom and for ἀνοίγοντες in a
+  third (οὐδενὶ τὰς θύρας παρανοῦντες), `παρανοῦντα` for the παραυτίκα of
+  2 Corinthians 4.17 (it is right in Eustathius), and `ἀπονοῦντος` most
+  likely for ἀτονοῦντος (οὐχ ὡς ἀπονοῦντος τοῦ Παιδός). `ἔννοῦντες`,
+  `ὑπονοῦντες`, `ἐπινοῦντα` and `διανοῦντα` are right in their places.
 - **Crasis words read in their places** (#161, #162) are a table of their
   own, `dilemma.crasis.CRASIS_READ_IN_PLACE`, each with the place it was
   read in, and are added to the crasis table.
@@ -319,10 +427,11 @@ new readings are in the code (the crasis table and the reviewed rows), as in
 
   The words:
   - `κᾒν` `ἐάν` (καὶ ἤν, Hippocrates in Galen), `κᾦνον` `οἶνος`, `κἄγαθος`
-    and `κἀγαθοῖ` `ἀγαθός`, `κἀντραγεῖν` `ἐντρώγω`, `κἆλλον` `ἄλλος`, `κἀξια`
-    `ἄξιος`, `κᾷνταῦθα` `ἐνταῦθα`;
+    and `κἀγαθοῖ` `ἀγαθός`, `κἀντραγεῖν` `ἐντρώγω`, `κἀξια` `ἄξιος`,
+    `κᾷνταῦθα` `ἐνταῦθα`;
   - `κᾷτα`, `κᾆτα` and `κἆτα` `εἶτα`, under every tag (Aelius Aristides,
     Eunapius);
+  - `κἆλλον` `ἄλλος`, as its letters read (see Known gaps);
   - `κἀγαθίας` `καλοκἀγαθία` (`καλο- κἀγαθίας` divided at a line end);
   - `κἀδόκους` `δοκέω` (Solon's κἀδόκουν);
   - `κᾀκ`, `κἄκ`, `κἂκ` and `κᾀξ` `ἐκ` (were `κατά` and the name `Καξ`);
@@ -348,8 +457,9 @@ new readings are in the code (the crasis table and the reviewed rows), as in
   - `ταὐτόματον` and `ταὐτόματόν` read `αὐτόματος`, as `ταὐτομάτου` and
     `ταὐτόματα` do (were `ταὐτόματον` and `αὐτόματον`).
 - **Reviewed rows** for `-ουντ-` participles and #161:
-  - `ἐννοῦντος` `ἐννοέω` (ἐννοοῦντος; was `ἐννέω`, swim in);
-  - `ἐπινούντες` `ἐπινοέω` (ἐπινοοῦντες; was `ἐπινέω`);
+  - `ἐννοῦντος` `ἐννοέω` (ἐννοοῦντος; was `ἐννέω`, swim in), and
+    `ἐπινούντες` `ἐπινοέω` (ἐπινοοῦντες; was `ἐπινέω`), which the
+    participle step now reads so as well (see above);
   - `φαρῶσαι` `φαρόω` (Hesychius; was `παρωθέω`);
   - `περιειλημένος`, `περιειλημένη`, `περιειλημένων`, `περιειλημενος` and
     `περιειλημενον` `περιειλέω` (wrapped round, with the single μ of εἴλημαι;
@@ -366,6 +476,12 @@ new readings are in the code (the crasis table and the reviewed rows), as in
     `αὐέρα` is cited as a word in a scholion on Aristophanes' Peace;
   - `ἐΰτρεφον`: quoted in Eustathius with no fitting head.
 - **Crasis readings still wrong or unsure:**
+  - `κἆλλον` reads `ἄλλος`, the crasis its letters spell (καὶ ἄλλον; 1.3.32
+    read `εἴλλω` without guessing), but its one place in the corpus
+    (Theophylact, In Ioannem: ἡ κἆλλον ὑψοῖ, καὶ οὐκ ἐλαττοῖ) is `μᾶλλον`
+    misread, where no reading of these letters is right. Left out of the
+    table, it reads `εἴλλω`, a reading of 1.3.32 that now comes before the
+    guess.
   - `τοὔτῃ` `οὐτάω`, `τἀρίστον` `ἀριστάω`, `κἀντῷ` `ἀντάω`, `κἄνον` `ἔνος`,
     `κἀκὶν` `Ἄκις`, `κἂμ` `κατά`, `κἂς` `καί`, `κἠς` and `Κοὖν` `κέω`,
     `τοὔτ’` `τουτῶ`, `Κεἴη` `καίω`, `Κἀρετῶν` `καρέτα`;
@@ -379,11 +495,18 @@ new readings are in the code (the crasis table and the reviewed rows), as in
   - The tagged readings of the three `τοὔναντίον` spellings follow their own
     table, not the cells of `τοὐναντίον`: `τἀναντίον` ADV reads `ἐναντίος`
     where `τοὐναντίον` ADV reads `ἐναντίον` (13 tokens).
-- **Reviewed rows that fit one place only:** `ἐπινούντες` reads `ἐπινοέω`
-  also where a commentary on the Psalms has it for the `ἐπιγνόντες` of
-  Romans 1.32.
+- **Reviewed rows that fit one place only.** `ἐπινούντες` reads `ἐπινοέω`,
+  the word of its letters, in its five places. It is right in
+  Chrysostom's homily on the beginning of Acts (παραμυθίαν τινὰ ...
+  ἐπινούντες) and stands for another word in two: the `ἐπιγνόντες` of
+  Romans 1.32 in a commentary on the Psalms, and most likely `ἐπαινοῦντες`
+  in the acts of Ephesus in Mansi (ἐπινούντες τὴν ὀρθοδοξίαν). In a homily
+  on Genesis it is unclear, and in an apparatus it is a manuscript's
+  reading.
 - **`-ουντ-` and other participles:**
   - `φληναφούντων` reads `φληναφάω`, the LSJ head.
+  - `νοῦν` VERB reads `νέω` (2 tokens) from a treebank cell, as in 1.3.32;
+    under VERB it is νοοῦν, of `νοέω`.
   - The participle step, which now answers before the guess, gives these
     answers:
 
@@ -399,6 +522,8 @@ new readings are in the code (the crasis table and the reviewed rows), as in
     | `πνεύοντα`, `πνεύοντος` | `πνεύω` | `πνέω` |
     | `παραίνεισιν` (παραίνεσιν) | `παραινέω` | `παραίνεσις` |
     | `Ἀριστοῦντι` PROPN | `ἀριστάω` | `Ἀριστοῦς` |
+    | `κλῆροντι` NOUN | `κληρόω` | `κλῆρος` |
+    | `ἐννεώσαι` (Geoponica: plough fallow, νεόω) | `ἐννέω` | `ἐννοέω` |
   - In 59 pairs (95 tokens) the step gives a middle head where the guess had
     the active (`περιζώσαντες` `περιζώννυμαι`, `διαζευχθεῖσαν`
     `διαζεύγνυμαι`), and in 15 pairs (18 tokens) the reverse (`δυνάσας`
@@ -417,7 +542,12 @@ new readings are in the code (the crasis table and the reviewed rows), as in
   - `Πα-τέρα` PROPN `Πατέρας` (9), `Δε-σπότης` PROPN `Δεσπότη`, `Πα-τρός`
     PROPN `Πατρός`, `Δεσπό-του` PROPN `Δεσπότου`;
   - `τοῦ-των` DET `τοῦτις` (17), `δι-δῶσιν` VERB `δίδημι`, `ἐνδέ-δοται`
-    VERB `ἐνδίδομαι`.
+    VERB `ἐνδίδομαι`;
+  - `μικροπρε-πεῖ` ADJ `μικροπρεπέω`, as `μικροπρεπεῖ` ADJ, and `ἀνά-σας`
+    VERB the Modern `ανάσα`, as `ἀνάσας` VERB (the guess gave
+    `μικροπρεπής` and `ἀναΐσσω`);
+  - `ἐν-νοῦν` ADV `ἐννέω`, as `ἐννοῦν` ADV, where Cyril has ἔννουν (the
+    guess gave `ἔνειμι`).
 
   Modern clitics with a final ε are read as one word and wrongly, as they
   were by the guess: `τον-ε` DET `τόνος` (177 tokens, was `τονέω`), `την-ε`
@@ -450,13 +580,15 @@ new readings are in the code (the crasis table and the reviewed rows), as in
   - letters that are no word read as a head of the word lists (`άτ` `ἄτ`,
     `ῆναι` `ἦναι`, `ωξ` `ὡξ`, `άγ` `ἀγ`), where the guess was no better;
   - `ἐπομένωι` VERB `ἔπω`, `Κωλώτηι` PROPN `κωλώτης`, `Κωι` PROPN `πω`
-    (the guess gave `κω`);
+    (the guess gave `κω`), `Μακάριωι` PROPN `μακάριος` (the guess
+    `Μακάριος`), `ἀπάντηι` VERB `ἀπάντομαι` (the guess `ἀπαντάω`);
   - `ῡ` NUM and PROPN `ὐ` (140 tokens), a numeral given a breathing; the
     guess `ἥς` was no better.
 
   Untagged, no tag sends a miss to the guess: `λέγωι` reads `λέγος` (15
   tokens, was `λέγω`), `εσι` `εἰ` (52, was `εἰμί`) and `ακριβόν` `ἀκριβόω`
-  (8, was `ἀκριβός`).
+  (8, was `ἀκριβός`), `πῶις` `πάω` (was `πῶς`) and `ἀγακλυτῶι`
+  `ἀγακλειτός` (was `ἀγακλυτός`, a head of LSJ as well).
 - **The enclitic step** is right about as often as the guess. Among its
   misses: `νηπίαχαί` `νηπιάχω` (was `νηπίαχος`), `Ἀλήσιοί` PROPN `ἀλήσιον`
   (was `Ἀλήσιος`).

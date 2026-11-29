@@ -79,7 +79,10 @@ CRASIS_READ_IN_PLACE = {
     "κἄγαθος": "ἀγαθός",   # ὀ δὲ κἄγαθος (Sappho fr. 50), not the name Ἄγαθος
     "κἀγαθοῖ": "ἀγαθός",   # καλοὶ κἀγαθοῖ (Divisiones Aristoteleae), not ἀγαθόω
     "κἀντραγεῖν": "ἐντρώγω",  # καὶ ἐντραγεῖν (Phrynichus, Pherecrates, in Athenaeus), not the infinitive
-    "κἆλλον": "ἄλλος",     # ἣ κἆλλον ὑψοῖ (Theophylact, In Ioannem), not εἴλλω
+    # καὶ ἄλλον, as the letters read, not εἴλλω. Its one place in the corpus
+    # (ἡ κἆλλον ὑψοῖ, καὶ οὐκ ἐλαττοῖ: Theophylact, In Ioannem) is μᾶλλον
+    # misread, where no reading of these letters is right.
+    "κἆλλον": "ἄλλος",
     "κἀξια": "ἄξιος",      # οὐ κἀξια οὐδ’ αὐτῶν (apparatus, Excerpta de virtutibus), not ἐξιάομαι
     # καὶ εἶτα, under every tag (Aelius Aristides, Eunapius, Sch. Ar. Ach.),
     # not κάτος ADJ or καί CCONJ.

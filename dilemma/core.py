@@ -1099,6 +1099,72 @@ def _in_capitals(word: str) -> bool:
     return word.isupper() and sum(ch.isalpha() for ch in word) > 1
 
 
+def _ends_in_iota_adscript(word: str) -> bool:
+    """Whether *word* ends in ωι or ηι with an ι that carries no mark, an ι
+    adscript (κατακρατήσωι, ἀπάντηι, Μακάριωι). Accented Modern Greek has
+    no such ending: πρωί puts the accent on the ι. A word in capitals or
+    without accents may still be Modern (ΠΡΩΙ), and counts too. A final αι
+    does not count, since it is a common Modern ending (και, είναι)."""
+    nfd = unicodedata.normalize("NFD", word.lower()).rstrip(
+        "’ʼ'᾽᾿")
+    if not nfd.endswith("ι"):
+        return False
+    base = [ch for ch in nfd[:-1] if not unicodedata.combining(ch)]
+    return bool(base) and base[-1] in "ωη"
+
+
+# The verbs in -έω with one syllable before the ending νέω, πλέω and πνέω,
+# and their compounds, contract ε only with ε and ει, never with ο:
+# νέοντες, πλέοντα, πνέουσα (Smyth 397). So an -ουντ- form is none of
+# theirs. θέω, ῥέω and χέω are left out: verbs made from a stem in -θ- look
+# like compounds of θέω (ἐπιπροσθέω, from ἐπίπροσθεν, contracts), and late
+# Greek contracts ῥέω and χέω (οἱ ἐπιρροῦντες, ἀντλοῦντας ἢ προχοῦντας).
+_UNCONTRACTED_EO_ROOTS = ("νεω", "πλεω", "πνεω")
+# The preverbs, without accents or breathings: the full forms (with the Old
+# Attic ξυν-), and the elided ones, which stand only before a preverb that
+# begins with a vowel (ἐπ-εκ-πλέω, δι-ανα-πνέω).
+_FULL_PREVERBS = ("αμφι", "ανα", "αντι", "απο", "δια", "εισ", "εσ", "εκ",
+                  "εγ", "εμ", "εν", "επι", "κατα", "μετα", "παρα", "περι",
+                  "προσ", "προ", "συγ", "συλ", "συμ", "συν", "συρ", "συσ",
+                  "ξυγ", "ξυλ", "ξυμ", "ξυν", "ξυρ", "ξυσ", "υπερ", "υπο")
+_ELIDED_PREVERBS = ("αμφ", "αντ", "αν", "απ", "αφ", "δι", "εξ", "επ", "εφ",
+                    "καθ", "κατ", "μεθ", "μετ", "παρ", "υπ", "υφ")
+
+
+def _is_preverb_chain(letters: str) -> bool:
+    """Whether *letters* (no accents or breathings) are preverbs, none or
+    more: ἀπο-, ἐπ-εκ-, δι-ανα-."""
+    if not letters:
+        return True
+    for preverb in _FULL_PREVERBS:
+        if letters.startswith(preverb) and _is_preverb_chain(
+                letters[len(preverb):]):
+            return True
+    for preverb in _ELIDED_PREVERBS:
+        rest = letters[len(preverb):]
+        if (letters.startswith(preverb)
+                and any(rest.startswith(full) for full in _FULL_PREVERBS
+                        if full[0] in "αεηιουω")
+                and _is_preverb_chain(rest)):
+            return True
+    return False
+
+
+def _uncontracted_eo_compound(lemma: str) -> bool:
+    """Whether *lemma* is νέω, πλέω or πνέω, or one of them after preverbs
+    (ἀπονέω, ἐννέω, ἀναπλέω, ἐκπνέω, διαναπνέω), whose -έω does not
+    contract with ο (_UNCONTRACTED_EO_ROOTS). πονέω, ὑμνέω and their
+    compounds (καταπονέω, διαπονέω, προσυμνέω, which could be split
+    κατ-απο-νέω, δι-απο-νέω, προ-συμ-νέω), κινέω and φρονέω are none."""
+    plain = strip_accents(lemma.lower())
+    if any(plain.endswith(stem) and _is_preverb_chain(plain[:-len(stem)])
+           for stem in ("πονεω", "υμνεω")):
+        return False
+    return any(plain.endswith(root)
+               and _is_preverb_chain(plain[:-len(root)])
+               for root in _UNCONTRACTED_EO_ROOTS)
+
+
 # A hyphen between two Greek letters: a word divided at a line end (αὐ-τοῦ).
 _LINE_DIVISION = re.compile(
     "(?<=[\u0370-\u03ff\u1f00-\u1fff\u0300-\u036f])-"
@@ -3254,9 +3320,33 @@ class Dilemma:
                 break
         else:
             return lemma
-        if twin not in heads:
+        if twin not in heads or _uncontracted_eo_compound(twin):
+            # νέω's kin have no -ου- (ἀναπλόω stays, not ἀναπλέω).
             return lemma
         return twin if count(twin) > count(lemma) else lemma
+
+    def _contracted_ou_twin(self, lemma: str) -> str | None:
+        """The verb an -ουντ- form reads when its nominative's row reads
+        *lemma*, a verb that does not contract ε with ο
+        (_uncontracted_eo_compound): the -οέω or -όω of its stem that an
+        edited dictionary heads, the better attested in GLAUx and Diorisis
+        if both (ἀπονέω ἀπονοέω, ἀναπλέω ἀναπλόω); None without one."""
+        lemma = unicodedata.normalize("NFC", lemma)
+        if not strip_accents(lemma).endswith("εω"):
+            return None
+        heads = self._dictionary_head_set()
+        twins = [twin for twin in (unicodedata.normalize("NFC", lemma[:-2] + ending)
+                                   for ending in ("οέω", "όω"))
+                 if twin in heads]
+        if not twins:
+            return None
+
+        def count(head):
+            att = self.attestation(head) or {}
+            sc = att.get("source_counts") or {}
+            return sc.get("glaux", 0) + sc.get("diorisis", 0)
+
+        return max(twins, key=count)
 
     def _enclitic_fallback_reading(self, word: str) -> str | None:
         """The late enclitic-accent step of lemmatize() and its siblings: the
@@ -4838,10 +4928,16 @@ class Dilemma:
                     continue
                 if nominative in misaccents:
                     # Any reading vetoes: παρών reads itself, the participle
-                    # of πάρειμι.
-                    vetoes.add(self._lookup_grammatical_word(
+                    # of πάρειμι. One of νέω's kin vetoes as the verb an
+                    # -ουντ- form reads for it (_contracted_ou_twin).
+                    veto = (self._lookup_grammatical_word(
                         spelling, verb_only=True)
                         or self._lookup_word(spelling) or spelling)
+                    if (family == 1 and ending.startswith("ου")
+                            and isinstance(veto, str)
+                            and _uncontracted_eo_compound(veto)):
+                        veto = self._contracted_ou_twin(veto) or veto
+                    vetoes.add(veto)
                     continue
                 lemma = self._lookup_grammatical_word(spelling, verb_only=True)
                 # A verb's citation form that a lexicon heads: ἐγών reads
@@ -4851,9 +4947,19 @@ class Dilemma:
                         and self._is_ancient_headword(lemma)):
                     continue
                 if family == 1 and ending.startswith("ου"):
-                    # -ουντ- of a verb in -έω and -όω (#159).
-                    lemma = self._better_attested_contract_twin(
-                        lemma, contracted_ou=True)
+                    # -ουντ- of a verb in -έω and -όω (#159), but not of νέω,
+                    # πλέω and their kin, which do not contract ε with ο:
+                    # ἀπονοῦντος reads ἀπονοέω, ἀναπλοῦντες ἀναπλόω, not
+                    # ἀπονέω and ἀναπλέω (_uncontracted_eo_compound), and
+                    # διανοῦντα, whose nominative's row reads διανάω,
+                    # διανοέω, not the διανέω of its -άω's twin.
+                    if not _uncontracted_eo_compound(lemma):
+                        lemma = self._better_attested_contract_twin(
+                            lemma, contracted_ou=True)
+                    if _uncontracted_eo_compound(lemma):
+                        lemma = self._contracted_ou_twin(lemma)
+                        if lemma is None:
+                            continue
                 elif ((family == 1 and ending.startswith("ωσ")
                        and lemma.endswith("έω"))
                       or (family == 2 and stripped[:cut].endswith("ωσ"))):
@@ -5389,8 +5495,10 @@ class Dilemma:
         """The -όω or -έω verb of an -ουντ- participle read as an -άω verb
         with another stem: an -άω verb has no -ουντ-, and περατοῦντες is
         περατόω's, not περάω's (#162). The verb must be the one of the two
-        spellings that an Ancient dictionary or word list heads. None for
-        any other word or reading (ἐπινούντες ἐπινέω, θαρροῦντες θαρσέω)."""
+        spellings that an Ancient dictionary or word list heads; for one of
+        νέω's kin, which has no -ουντ-, the verb _contracted_ou_twin() gives.
+        None for any other word or reading (ἐπινούντες ἐπινέω, θαρροῦντες
+        θαρσέω)."""
         if not lemma or not lemma.endswith("άω") or "-" in word:
             return None
         letters = _bare_letters(word).lower()
@@ -5413,7 +5521,11 @@ class Dilemma:
                      unicodedata.normalize("NFC", "".join(prefix) + ending)
                      for ending in ("όω", "έω"))
                  if self._is_ancient_headword(verb)]
-        return heads[0] if len(heads) == 1 else None
+        if len(heads) != 1:
+            return None
+        if _uncontracted_eo_compound(heads[0]):
+            return self._contracted_ou_twin(heads[0])
+        return heads[0]
 
     # The fallback steps for a word that nothing else answers whose answer a
     # model guess outranks, as before 1.3.33: compound decomposition, prefix
@@ -5494,9 +5606,10 @@ class Dilemma:
                 return True
             if step not in self._TAG_CHECKED_STEPS:
                 return False
-            polytonic = (getattr(self, "lang", None) != "el" and any(
+            polytonic = (getattr(self, "lang", None) != "el" and (any(
                 ord(ch) in _POLYTONIC_WORD_MARKS
-                for ch in unicodedata.normalize("NFD", word)))
+                for ch in unicodedata.normalize("NFD", word))
+                or _ends_in_iota_adscript(key)))
             return ((upos is not None and _tag_disagrees(upos, answer))
                     or not self._is_lexical_head(answer,
                                                  ancient_only=polytonic))
@@ -5507,7 +5620,9 @@ class Dilemma:
         answer of the light normalization or of the enclitic step that is
         no word (ἐζ, ὑπηχῶ) is no answer before a guess. Unless lang="el",
         a word written with a breathing, a circumflex, a grave or an iota
-        subscript takes only an Ancient head (ἐκδίδωι is no εκδίδω)."""
+        subscript, or ending in an ι adscript (_ends_in_iota_adscript),
+        takes only an Ancient head (ἐκδίδωι is no εκδίδω, κατακρατήσωι no
+        κατακρατώ)."""
         if not isinstance(lemma, str):
             return False
         if self._is_ancient_headword(lemma):
