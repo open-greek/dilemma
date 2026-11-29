@@ -6,6 +6,8 @@ All notable changes to Dilemma are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.33] - 2026-11-29
+
 This release makes the table and reviewed answers win over the model's guess
 (#161). With `guess=True`, which the corpus annotations use, 1.3.32 asked the
 model before its own fallback steps and before the crasis and other readings
@@ -3561,6 +3563,7 @@ First stable release.
   is replaced by the AGDT original (CC BY-SA), and the NonCommercial GLAUx and
   PTA texts are filtered out. See NOTICE for the full per-source list.
 
+[1.3.33]: https://github.com/open-greek/dilemma/releases/tag/1.3.33
 [1.3.32]: https://github.com/open-greek/dilemma/releases/tag/1.3.32
 [1.3.31]: https://github.com/open-greek/dilemma/releases/tag/1.3.31
 [1.3.30]: https://github.com/open-greek/dilemma/releases/tag/1.3.30
