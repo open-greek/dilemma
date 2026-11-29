@@ -36,6 +36,7 @@ import math
 import os
 import re
 import sqlite3
+import threading
 import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache, wraps
@@ -51,7 +52,7 @@ from .form_sanitize import is_capitalized, sanitize_form
 from .grc_rejected_lemmas import REJECTED_LEMMAS as _REJECTED_POS_LEMMAS
 from .grc_view_rows import GRC_VIEW_ROWS as _GRC_VIEW_ROWS
 from .grc_reviewed_forms import GRC_REVIEWED_FORMS as _GRC_REVIEWED_FORMS
-from .crasis import crasis_restorations, is_crasis_shaped
+from .crasis import crasis_restorations, is_crasis_shaped, read_in_place
 from .grc_reviewed_respellings import respelled_lemma as _respelled_lemma
 from .grammatical_lemmas import (
     correct_grammatical_lemma, preferred_reviewed_lemma, reviewed_verb_grammar,
@@ -176,6 +177,26 @@ _MONOTONIC_CONVENTIONS = {"triantafyllidis"}
 # Dilemma._vernacular_contraction_lemma). A context variable, so a tagged
 # call in one thread does not change untagged answers in another.
 _TAGGED_DEPTH = contextvars.ContextVar("dilemma_tagged_depth", default=0)
+
+
+# The reading in progress in this thread or task (Dilemma._one_reading):
+# None outside one; inside, a tuple of the dict in which the call without
+# guessing notes the fallback step of each answer (Dilemma._note_step), or
+# None in the reading of a guess, and the identity of the thread. A context
+# variable, so a call in one thread does not change the answers of a call in
+# another, and so the Ancient model that a call under lang="all" consults
+# reads in the same pass. A thread started inside a reading may inherit the
+# context (free-threaded Python 3.14 does so by default) and is not in it
+# (_current_reading).
+_READING = contextvars.ContextVar("dilemma_reading", default=None)
+
+
+def _current_reading():
+    """The reading in progress in this thread (_READING), or None."""
+    reading = _READING.get()
+    if reading is not None and reading[1] == threading.get_ident():
+        return reading
+    return None
 
 
 def _tagged_entry(method):
@@ -1064,6 +1085,61 @@ def to_plain_double_rho(s: str) -> str:
     if not any(ch in s for ch in "\u1fe4\u1fe5\u0313\u0314"):
         return s
     return _DOUBLE_RHO.sub("ρρ", s)
+
+
+def _step_key(word: str) -> str:
+    """The spelling the fallback steps read a word under: NFC, with σ/ς
+    for a lunate sigma, the standard elision mark and a plain ρρ."""
+    return to_plain_double_rho(to_standard_elision(to_standard_sigma(
+        unicodedata.normalize("NFC", word))))
+
+
+def _in_capitals(word: str) -> bool:
+    """Whether a word of two letters or more is written in capitals."""
+    return word.isupper() and sum(ch.isalpha() for ch in word) > 1
+
+
+# A hyphen between two Greek letters: a word divided at a line end (αὐ-τοῦ).
+_LINE_DIVISION = re.compile(
+    "(?<=[\u0370-\u03ff\u1f00-\u1fff\u0300-\u036f])-"
+    "(?=[\u0370-\u03ff\u1f00-\u1fff])")
+# A word of Greek letters (NFD) with one hyphen, and a Greek vowel.
+_DIVIDED_WORD = re.compile(
+    "[\u0370-\u03ff\u0300-\u036f]+-[\u0370-\u03ff\u0300-\u036f]+")
+_DIVISION_VOWELS = re.compile("[αεηιουωΑΕΗΙΟΥΩ]")
+# The marks of elision a divided word may end in (κα-λοῦσιν’, οὐ-δ’).
+_DIVISION_ELISION_MARKS = ("\u2019", "\u02bc", "'", "\u1fbd", "\u1fbf")
+
+# Verb heads not spelled in -ω, -μι or -μαι (the endings, accents stripped).
+_VERB_HEAD_OTHER_ENDINGS = ("οιδα", "ειπον", "εοικα", "δεδια", "δεδοικα",
+                            "ειωθα", "χρη", "εξεστι", "ενεστι", "παρεστι")
+# Words in -ω that are no verbs: adverbs, ἄμφω and ἐγώ, without accents or
+# breathings, so that their monotonic spellings count as well.
+_NON_VERBS_IN_OMEGA = frozenset(strip_accents(word) for word in (
+    "ἄμφω", "ἐγώ", "ἄνω", "κάτω", "ἔξω", "ἔσω", "εἴσω", "πρόσω", "πρόσσω",
+    "πόρρω", "πόρσω", "ὀπίσω", "ἐπάνω", "ὑπεράνω", "ὑποκάτω", "οὕτω", "ἄφνω",
+    "πω", "οὔπω", "μήπω", "οὐδέπω", "μηδέπω", "ὀπίσσω",
+    # and the Modern adverbs
+    "πίσω", "πάνω", "μέσω", "παρακάτω", "παραπάνω", "αποκάτω", "απέξω"))
+
+
+def _tag_disagrees(upos, lemma) -> bool:
+    """Whether *lemma* plainly disagrees with the tag *upos*: a verb tag and
+    a lemma that is no verb's citation form (λέγωι VERB λέγος), or a nominal
+    or adverb tag and a verb's (ἀκριβόν ADJ ἀκριβόω)."""
+    if not lemma or not isinstance(upos, str):
+        return False
+    plain = strip_accents(lemma.lower())
+    if upos in ("VERB", "AUX"):
+        return not (lemma == lemma.lower()
+                    and plain.endswith(("ω", "μι", "μαι")
+                                       + _VERB_HEAD_OTHER_ENDINGS))
+    if upos in ("NOUN", "ADJ", "PROPN", "PRON", "DET", "NUM", "ADV", "ADP",
+                "CCONJ", "SCONJ"):
+        return (_is_verb_citation_spelling(lemma)
+                and plain not in _NON_VERBS_IN_OMEGA
+                and not plain.endswith(("τερω", "τατω")))
+    return False
 
 
 def _is_self_map(form: str, lemma: str) -> bool:
@@ -3345,7 +3421,10 @@ class Dilemma:
         if spelling not in cache:
             if len(cache) > 100_000:
                 cache.clear()
-            cache[spelling] = self.lemmatize_batch([spelling], guess=False)[0]
+            # Read apart from the call in progress: a cached reading notes
+            # no fallback step for it (_note_step).
+            cache[spelling] = self._one_reading(
+                None, self.lemmatize_batch, [spelling], guess=False)[0]
         lemma = cache[spelling]
         if lemma not in allowed:
             return None
@@ -4787,7 +4866,29 @@ class Dilemma:
             return None
         # The reviewed readings of the word's own stem (#159): ἐπαφέντος
         # reads ἐπαφίημι, not the ἐφάπτω of the nominative's row.
-        return _respelled_lemma(word, lemmas[0])
+        return _respelled_lemma(word, self._participle_head_twin(
+            stripped, lemmas[0]))
+
+    def _participle_head_twin(self, stripped: str, lemma: str) -> str:
+        """The -μι verb an oblique participle (*stripped*, without accents)
+        reads when its nominative's row reads a twin of it:
+        - the late -ιστάω of an -ίστημι (LSJ ἱστάω, a late form of ἵστημι):
+          συνιστῶντος, διιστῶντες read συνίστημι and διίστημι;
+        - an -δέω for a form with the δω of δίδωμι (the late aorist ἔδωσα),
+          which an -έω verb does not have: ἀποδῶσαι, ἐκδώσας read ἀποδίδωμι
+          and ἐκδίδωμι.
+        The twin must be a head of the edited dictionaries."""
+        twin = None
+        if lemma.endswith("ιστάω"):
+            twin = lemma[:-5] + "ίστημι"
+        elif (lemma.endswith("δέω")
+              and stripped.startswith(strip_accents(lemma)[:-3] + "δω")):
+            twin = lemma[:-3] + "δίδωμι"
+        if twin is not None:
+            twin = unicodedata.normalize("NFC", twin)
+            if twin in self._dictionary_head_set():
+                return twin
+        return lemma
 
     @classmethod
     def _participle_accent_kinds(cls, stripped: str, cut: int, ending: str,
@@ -5167,6 +5268,16 @@ class Dilemma:
             else None
 
     def _whole_word_fixes(self, word, lemma, upos=None):
+        """_whole_word_fixes_in_place(), whose own reads of other spellings
+        (the lowercase of a capital crasis, the Ancient model's) note no
+        step for the call before a guess."""
+        reading = _current_reading()
+        if reading is not None and reading[0] is not None:
+            return self._one_reading(None, self._whole_word_fixes_in_place,
+                                     word, lemma, upos)
+        return self._whole_word_fixes_in_place(word, lemma, upos)
+
+    def _whole_word_fixes_in_place(self, word, lemma, upos=None):
         """The readings of 1.3.32 for shapes the lookup misses or misreads,
         applied to the answer of every call (#161, #162).
 
@@ -5262,6 +5373,8 @@ class Dilemma:
         fixed = self._whole_word_fixes(word, lemma)
         if fixed and lemma and fixed != lemma and not self._apply_convention(fixed):
             return lemma
+        if fixed and fixed != lemma:
+            self._note_reading(word)
         return fixed
 
     def _has_lookup_state(self) -> bool:
@@ -5302,13 +5415,188 @@ class Dilemma:
                  if self._is_ancient_headword(verb)]
         return heads[0] if len(heads) == 1 else None
 
+    # The fallback steps for a word that nothing else answers whose answer a
+    # model guess outranks, as before 1.3.33: compound decomposition, prefix
+    # stripping and the heavy Byzantine normalization, which respell the
+    # word or split it and on the corpus annotations are wrong about as
+    # often as the guess. The answers of the tables, the reviewed readings
+    # and the other fallback steps (the light Byzantine normalization, the
+    # participle and enclitic steps) come before a guess. For a word in
+    # capitals, which the model reads badly (ΦΙΛΟΣΤΡΑΤΟΥ ΚΟ; #161), only
+    # the heavy normalization yields to it (ΙΣΤΡΟΝ is no οἶστρος). So do
+    # the answers of the light normalization and of the enclitic step that
+    # are no word (ὑπηχῶι ὑπηχῶ; _is_lexical_head) or, in a tagged call,
+    # plainly disagree with the tag (_tag_disagrees). A tagged call reads a
+    # word that goes to the guess with its POS cells, as before 1.3.33: one
+    # that decided the answer without guessing does not keep it from the
+    # guess, as such cells move an accent or give a Modern spelling about as
+    # often as they are right (λαιμότομον ADJ λαιμοτόμος, αφευκτον
+    # άφευκτος).
+    _GUESS_OUTRANKS = frozenset(("compound", "prefix", "byzantine_heavy"))
+    _GUESS_OUTRANKS_IN_CAPITALS = frozenset(("byzantine_heavy",))
+    _TAG_CHECKED_STEPS = frozenset(("byzantine", "enclitic"))
+
+    def _note_step(self, word, step):
+        """Note that the fallback *step* answers *word*, in the call without
+        guessing that comes before a guess (_answers_before_a_guess)."""
+        reading = _current_reading()
+        if (reading is not None and reading[0] is not None and step
+                and isinstance(word, str)):
+            reading[0].setdefault(_step_key(word), step)
+
+    def _note_reading(self, word, upos=None):
+        """Note that a reading of _whole_word_fixes() replaced the answer of
+        *word* (under the tag *upos*, in a tagged call): it stands before a
+        guess, whatever step it replaced."""
+        reading = _current_reading()
+        if (reading is not None and reading[0] is not None
+                and isinstance(word, str)):
+            key = _step_key(word)
+            reading[0][key if upos is None else (key, upos)] = "reading"
+
+    @staticmethod
+    def _in_one_reading() -> bool:
+        """Whether a call is inside one reading of _one_reading()."""
+        return _current_reading() is not None
+
+    @staticmethod
+    def _one_reading(notes, call, *args, **kwargs):
+        """*call*(*args, **kwargs) read in one pass, noting fallback steps in
+        *notes* (or not, for None): inside it the public methods read in one
+        pass, as before 1.3.33, so that the calls of lemmatize_pos() and
+        lemmatize_batch_pos() to lemmatize() and lemmatize_batch() do not
+        read their words twice again."""
+        token = _READING.set((notes, threading.get_ident()))
+        try:
+            return call(*args, **kwargs)
+        finally:
+            _READING.reset(token)
+
+    def _answers_before_a_guess(self, call, *args, **kwargs):
+        """The answer of *call* with guess=False, and a test of whether a
+        model guess may still answer a word: open_(word, answer, upos) is
+        true when the word has no answer, or one of a fallback step that a
+        guess outranks (_GUESS_OUTRANKS; see there for capitals and tags)."""
+        notes = {}
+        answers = self._one_reading(notes, call, *args, guess=False, **kwargs)
+
+        def open_(word, answer, upos=None):
+            if not answer:
+                return True
+            if not isinstance(word, str):
+                return False
+            key = _step_key(word)
+            if upos is not None and (key, upos) in notes:
+                return False
+            step = notes.get(key)
+            if step in (self._GUESS_OUTRANKS_IN_CAPITALS if _in_capitals(word)
+                        else self._GUESS_OUTRANKS):
+                return True
+            if step not in self._TAG_CHECKED_STEPS:
+                return False
+            polytonic = (getattr(self, "lang", None) != "el" and any(
+                ord(ch) in _POLYTONIC_WORD_MARKS
+                for ch in unicodedata.normalize("NFD", word)))
+            return ((upos is not None and _tag_disagrees(upos, answer))
+                    or not self._is_lexical_head(answer,
+                                                 ancient_only=polytonic))
+        return answers, open_
+
+    def _is_lexical_head(self, lemma, *, ancient_only=False) -> bool:
+        """Whether an Ancient or a Modern list of heads has *lemma*: an
+        answer of the light normalization or of the enclitic step that is
+        no word (ἐζ, ὑπηχῶ) is no answer before a guess. Unless lang="el",
+        a word written with a breathing, a circumflex, a grave or an iota
+        subscript takes only an Ancient head (ἐκδίδωι is no εκδίδω)."""
+        if not isinstance(lemma, str):
+            return False
+        if self._is_ancient_headword(lemma):
+            return True
+        return (not ancient_only and unicodedata.normalize("NFC", lemma)
+                in _lexical_heads("el"))
+
+    def _joined_division(self, word):
+        """*word* with a division at a line end joined, for a tagged call
+        (αὐ-τοῦ αὐτοῦ): the light Byzantine normalization reads the joined
+        spelling, and so do the POS tables (αὐ-τοῦ PRON αὐτός, not the
+        adverb αὐτοῦ; #161). Only a word of Greek letters with one hyphen
+        and a vowel on each side is joined, when the second part has no
+        breathing and begins with no capital (unless the first is in
+        capitals) and the two parts are not the same letters. So two words
+        (ἑνα-αὐτῶν, Μεν-Ἄμα), a movable ν set off (θέλημα-ν), a numeral
+        (Δ-ωι), a Modern name in two parts (Αυστρο-Ουγγαρία) and a doubled
+        word (σιγά-σιγά) are not; a lowercase Modern compound is joined, and
+        reads as the compound (ελληνο-τουρκικός). A final sigma before the
+        hyphen does not keep the parts apart, as the corpus prints ὡς-περ
+        for ὥσπερ: it is joined as σ, unless a single letter follows and no
+        mark of elision (the Modern ε of μας-ε). A word in halves (τοῦ-του)
+        is left to the light normalization, which reads it as one word
+        (οὗτος; the tagged tables read τούτου DET as τούτος). Two
+        accents do not keep a word apart: the corpus has many a word
+        divided with an accent on each part (ἄν-δρῶν, ἄρσε-νικὸν). An
+        elided word is joined too, and its second part may be a consonant
+        and the mark of elision (κα-λοῦσιν’, οὐ-δ’)."""
+        if (getattr(self, "lang", None) == "el" or not isinstance(word, str)
+                or word.count("-") != 1):
+            return word
+        nfd = unicodedata.normalize("NFD", word)
+        elided = nfd.endswith(_DIVISION_ELISION_MARKS)
+        if elided:
+            nfd = nfd[:-1]
+        if not _DIVIDED_WORD.fullmatch(nfd):
+            return word
+        first, second = nfd.split("-")
+        if not (_DIVISION_VOWELS.search(first)
+                and (elided or _DIVISION_VOWELS.search(second))):
+            return word
+        if second[:1].isupper() and not first.isupper():
+            return word
+        base = ""
+        for ch in second:
+            if not unicodedata.combining(ch):
+                base = ch
+            elif ch in "\u0313\u0314" and base not in "ρΡ":
+                # A breathing begins a word (αὐτῶν); ῤῥ is a spelling of ρρ.
+                return word
+        if strip_accents(first.lower()) == strip_accents(second.lower()):
+            return word
+        if first.endswith(("ς", "ϲ", "Σ", "Ϲ")):
+            if not elided and len(_bare_letters(second)) < 2:
+                # A Modern ε after a word (μας-ε, τους-ε), not a division.
+                return word
+            word = word.replace("ς-", "σ-")
+        return _LINE_DIVISION.sub("", word)
+
     def lemmatize(self, word: str, *, attested_only: bool = False,
                   guess: bool = True) -> str | None:
         """Lemmatize a single Greek word.
 
         The steps are those of _lemmatize_steps(); the readings of
         _whole_word_fixes() then apply to the answer (#161, #162).
+
+        With ``guess=True`` the model guesses only for a word that the call
+        with ``guess=False`` leaves without an answer, or answers only by
+        the heavy Byzantine normalization, or by compound decomposition or
+        prefix stripping and is not written in capitals, or by a light
+        normalization or the enclitic step that is no word (_GUESS_OUTRANKS):
+        a table answer, a reviewed reading and the other fallback steps come
+        before a guess (κᾀπὶ ἐπί, not the model's Ἀπί; #161).
         """
+        if not guess or self._in_one_reading():
+            return self._lemmatize_once(word, attested_only=attested_only,
+                                        guess=guess)
+        answer, open_ = self._answers_before_a_guess(
+            self._lemmatize_once, word, attested_only=attested_only)
+        if not open_(word, answer):
+            return answer
+        return self._one_reading(None, self._lemmatize_once, word,
+                                 attested_only=attested_only, guess=True)
+
+    def _lemmatize_once(self, word: str, *, attested_only: bool = False,
+                        guess: bool = True) -> str | None:
+        """lemmatize() in one call: with guess=True, as before 1.3.33, the
+        model guesses before the fallback steps and before the readings of
+        _whole_word_fixes() that read a word without an answer."""
         lemma = self._lemmatize_steps(word, attested_only=attested_only,
                                       guess=guess)
         if (attested_only and lemma is None and isinstance(word, str)
@@ -5319,7 +5607,11 @@ class Dilemma:
         if fixed == lemma or not fixed:
             return lemma
         # A reading the citation policy refuses leaves the answer as it was.
-        return self._apply_convention(fixed) or lemma
+        fixed = self._apply_convention(fixed)
+        if not fixed:
+            return lemma
+        self._note_reading(word)
+        return fixed
 
     def _lemmatize_steps(self, word: str, *, attested_only: bool = False,
                          guess: bool = True) -> str | None:
@@ -5514,17 +5806,20 @@ class Dilemma:
             #    positives)
             byz = self._normalize_byzantine(word, use_normalizer=False)
             if byz:
+                self._note_step(word, "byzantine")
                 return self._apply_convention(byz)
 
             # 2. Compound decomposition (linking vowel split). Without a
             #    dictionary headword the reconstruction is a guess.
             compound = self._decompose_compound(word, guess=guess)
             if compound:
+                self._note_step(word, "compound")
                 return self._apply_convention(compound)
 
             # 3. Prefix stripping (known prefixes + base lookup)
             prefix_hit = self._prefix_strip_lookup(word)
             if prefix_hit:
+                self._note_step(word, "prefix")
                 return self._apply_convention(prefix_hit)
 
             # 4. Heavy Byzantine normalization (uses the orthographic
@@ -5532,18 +5827,21 @@ class Dilemma:
             #    etc. - more aggressive, may produce false positives)
             byz_heavy = self._normalize_byzantine(word, use_normalizer=True)
             if byz_heavy:
+                self._note_step(word, "byzantine_heavy")
                 return self._apply_convention(byz_heavy)
 
             # 5. An oblique active participle read through its nominative,
             #    when nothing else resolves the word (#157).
             participle = self._active_participle_lemma(word)
             if participle:
+                self._note_step(word, "participle")
                 return self._apply_convention(participle)
 
             # 6. The rows of the word without a second accent from a
             #    following enclitic (#159).
             enclitic = self._enclitic_fallback_reading(word)
             if enclitic:
+                self._note_step(word, "enclitic")
                 return self._apply_convention(enclitic)
 
         if pred is None:
@@ -6327,21 +6625,25 @@ class Dilemma:
     # right (τοῖϊν DET -> ὁ, ιέ NUM -> ιε).
     _LOOSE_OVERRIDE_LISTED_TAGS = frozenset({"ADJ", "PRON"})
 
-    def _pos_entry_is_loose(self, word: str, upos: str, pos_lemma: str) -> bool:
+    def _pos_entry_is_loose(self, word: str, upos: str, pos_lemma: str, *,
+                            own_spelling_only: bool = False) -> bool:
         """Whether *pos_lemma* was found only under the accent-stripped key.
 
         The accent-stripped key of ὄρους holds ὀρός, a reading of ὀροῦς;
         such an entry is evidence about the letters, not about this
-        spelling. An entry this method cannot trace back to the
-        tables (a substituted reading, a model without tables) is treated
-        as exact, so it keeps its previous authority.
+        spelling. With *own_spelling_only*, an entry found under the
+        monotonic key is loose too. An entry this method cannot trace back
+        to the tables (a substituted reading, a model without tables) is
+        treated as exact, so it keeps its previous authority.
         """
         try:
             lemma, index = self._pos_table_hit(word, upos)
         except AttributeError:
             return False
+        first_loose = (self._OWN_SPELLING_POS_VARIANT + 1 if own_spelling_only
+                       else self._LOOSE_POS_VARIANT)
         return (lemma is not None and lemma == pos_lemma and index is not None
-                and index >= self._LOOSE_POS_VARIANT)
+                and index >= first_loose)
 
     @classmethod
     def _is_exact_lookup_row(cls, candidate) -> bool:
@@ -6417,7 +6719,19 @@ class Dilemma:
         its name twin (see _name_twin_reads_form).
         """
         if any(self._is_closed_class_reading(c) for c in candidates):
-            return self._pos_entry_is_loose(word, upos, pos_lemma)
+            # The monotonic key drops the coronis that marks a crasis, so a
+            # cell found there belongs to other words of the same letters
+            # (ταὐτην, ταύτην printed with a smooth breathing, finds the
+            # ταὐτήν of τὴν αὐτήν under ταυτην; #162). Only a cell of the
+            # word's own spelling replaces the reading of a crasis word read
+            # in its places; for the other crasis words (οὑκ ADV, mostly οὐκ
+            # with a rough breathing, reads οὐ) the monotonic cell still
+            # answers.
+            in_place = (isinstance(word, str) and read_in_place(word)
+                        and any(getattr(c, "source", "") == "crasis"
+                                for c in candidates))
+            return self._pos_entry_is_loose(word, upos, pos_lemma,
+                                            own_spelling_only=in_place)
         exact = [c for c in candidates if self._is_exact_lookup_row(c)]
         if not exact:
             return False
@@ -7157,7 +7471,32 @@ class Dilemma:
         Returns:
             The lemma string, or None when gated out by ``attested_only``
             or unresolved with ``guess=False``.
+
+        With ``guess=True`` the model guesses only for a word that the call
+        with ``guess=False`` leaves without an answer, or answers by a
+        respelling or a split of the word (see lemmatize(); #161), or by a
+        light normalization or the enclitic step that is no word or plainly
+        disagrees with the tag (_GUESS_OUTRANKS). A word divided at a line
+        end is read joined (_joined_division).
         """
+        word = self._joined_division(word)
+        if not guess or self._in_one_reading():
+            return self._lemmatize_pos_once(word, upos,
+                                            attested_only=attested_only,
+                                            guess=guess)
+        key = (self._tagged_spelling(to_greek_mu(word))
+               if isinstance(word, str) else word)
+        answer, open_ = self._answers_before_a_guess(
+            self._lemmatize_pos_once, word, upos, attested_only=attested_only)
+        if not open_(key, answer, upos):
+            return answer
+        return self._one_reading(None, self._lemmatize_pos_once, word, upos,
+                                 attested_only=attested_only, guess=True)
+
+    def _lemmatize_pos_once(self, word: str, upos: str, *,
+                            attested_only: bool = False,
+                            guess: bool = True) -> str | None:
+        """lemmatize_pos() in one call (see _lemmatize_once)."""
         if upos == "NUM" and _is_marked_numeral(word):
             # The numeral δ´ (4), not the elided δέ, and ἰδ´ (14), not ἴδε:
             # the token is its own answer, as for the other letter numerals
@@ -7218,6 +7557,8 @@ class Dilemma:
             fixed = self._checked_pos_result(
                 printed, upos, self._apply_convention(fixed))
             if fixed:
+                if fixed != lemma:
+                    self._note_reading(printed, upos)
                 lemma = fixed
         if (lemma and upos in ("NOUN", "ADJ") and printed[:1].islower()
                 and _is_verb_citation_spelling(lemma.lower())):
@@ -7263,8 +7604,13 @@ class Dilemma:
         if key not in cache:
             if len(cache) > 100_000:
                 cache.clear()
-            reading = self._ancient_model().lemmatize_batch(
-                [word], attested_only=attested_only, guess=False)[0]
+            # Read apart from the call in progress, which the cache would
+            # otherwise see noted once only (_note_step). The Modern lemma of
+            # the same letters vouches for the reading, as for a table
+            # answer, so it stands before a guess.
+            reading = self._one_reading(
+                None, self._ancient_model().lemmatize_batch, [word],
+                attested_only=attested_only, guess=False)[0]
             if (not reading or _is_modern_or_acronym(reading)
                     or (_bare_letters(reading).lower()
                         != _bare_letters(lemma).lower())
@@ -7635,10 +7981,43 @@ class Dilemma:
 
         Returns:
             List of lemma strings.
+
+        With ``guess=True`` the model guesses only for the words that the
+        call with ``guess=False`` leaves without an answer, or answers by a
+        respelling or a split of the word (see lemmatize(); #161), or by a
+        light normalization or the enclitic step that is no word or plainly
+        disagrees with the tag (_GUESS_OUTRANKS). A word divided at a line
+        end is read joined (_joined_division).
         """
         assert len(words) == len(upos_tags), (
             f"words and upos_tags must have same length: {len(words)} vs {len(upos_tags)}"
         )
+        words = [self._joined_division(word) for word in words]
+        if not guess or self._in_one_reading():
+            return self._lemmatize_batch_pos_once(
+                words, upos_tags, attested_only=attested_only, guess=guess)
+        keys = [self._tagged_spelling(to_greek_mu(word))
+                if isinstance(word, str) else word for word in words]
+        results, open_ = self._answers_before_a_guess(
+            self._lemmatize_batch_pos_once, words, upos_tags,
+            attested_only=attested_only)
+        todo = [i for i, (key, lemma, upos) in enumerate(
+                    zip(keys, results, upos_tags))
+                if open_(key, lemma, upos)]
+        if todo:
+            guessed = self._one_reading(
+                None, self._lemmatize_batch_pos_once,
+                [words[i] for i in todo], [upos_tags[i] for i in todo],
+                attested_only=attested_only, guess=True)
+            for i, lemma in zip(todo, guessed):
+                results[i] = lemma
+        return results
+
+    def _lemmatize_batch_pos_once(self, words: list[str],
+                                  upos_tags: list[str], *,
+                                  attested_only: bool = False,
+                                  guess: bool = True) -> list[str | None]:
+        """lemmatize_batch_pos() in one call (see _lemmatize_once)."""
         # ῤῥ is an editorial spelling of ρρ: the tables are read under the
         # plain spelling, as in lemmatize_pos(). The attested-only gate
         # matches the corpus spelling as printed.
@@ -7957,25 +8336,43 @@ class Dilemma:
             attest_key = self._resolve_attested_form(word)
             if attested_only and attest_key is None:
                 return []
+        # The model guesses only for a word that the call without guessing
+        # leaves without a candidate, or answers by a respelling or a split
+        # of the word, as in lemmatize() (#161).
+        if guess and not self._in_one_reading():
+            candidates, open_ = self._answers_before_a_guess(
+                self._fixed_verbose_candidates, word, prev_word)
+            if open_(word, candidates[0].lemma if candidates else None):
+                candidates = self._one_reading(
+                    None, self._fixed_verbose_candidates, word, prev_word,
+                    guess=True)
+        else:
+            candidates = self._fixed_verbose_candidates(word, prev_word,
+                                                        guess=guess)
+        if with_attestation and attest_key is not None:
+            payload = self.form_attestation(attest_key)
+            for c in candidates:
+                c.attestation = payload
+        return candidates
+
+    def _fixed_verbose_candidates(self, word, prev_word, *, guess):
+        """The candidates of _lemmatize_verbose_impl(), with the reading of
+        _whole_word_fixes() first, as lemmatize() gives it."""
         candidates = self._lemmatize_verbose_impl(word, prev_word, guess=guess)
         first = candidates[0] if candidates else None
         if (isinstance(word, str) and word
                 and (first is None or first.source != "nonlexical")):
-            # The readings of _whole_word_fixes(), as lemmatize() gives them.
             given = first.lemma if first else None
             fixed = self._whole_word_fixes(word, given)
             if fixed and fixed != given:
                 fixed = self._apply_convention(fixed)
             if fixed and fixed != given:
+                self._note_reading(word)
                 candidates = [LemmaCandidate(
                     lemma=fixed, lang=self._lang_of(fixed),
                     proper=self._is_proper(fixed), source="reviewed",
                     via="whole-word")] + [
                         c for c in candidates if c.lemma != fixed]
-        if with_attestation and attest_key is not None:
-            payload = self.form_attestation(attest_key)
-            for c in candidates:
-                c.attestation = payload
         return candidates
 
     def _lemmatize_verbose_impl(self, word: str,
@@ -8431,6 +8828,18 @@ class Dilemma:
         if prev_word is not None and len(candidates) > 1:
             candidates = self._rank_by_article_agreement(candidates, prev_word)
 
+        if model_identity and candidates:
+            # The fallback step of the first candidate, as the list is
+            # ordered, for the call without guessing that comes before a
+            # guess (lemmatize_verbose()).
+            first = candidates[0]
+            self._note_step(word, {
+                "byzantine_norm": ("byzantine" if first.score >= 0.7
+                                   else "byzantine_heavy"),
+                "compound": "compound", "prefix_strip": "prefix",
+                "verb_morphology": "participle", "lookup": "enclitic",
+            }.get(first.source))
+
         return candidates
 
     def lemmatize_batch(self, words: list[str], *,
@@ -8448,7 +8857,30 @@ class Dilemma:
         When ``guess=False``, the transformer fallback is skipped and any word
         that nothing structured can resolve yields ``None`` at its position
         instead of a model guess or an echo of the input (see ``lemmatize``).
+        With ``guess=True`` the model guesses only for the words that the
+        call with ``guess=False`` leaves without an answer, or answers by a
+        respelling or a split of the word, or by a step's answer that is no
+        word (see lemmatize(); #161).
         """
+        if not guess or self._in_one_reading():
+            return self._lemmatize_batch_once(
+                words, attested_only=attested_only, guess=guess)
+        results, open_ = self._answers_before_a_guess(
+            self._lemmatize_batch_once, words, attested_only=attested_only)
+        todo = [i for i, (word, lemma) in enumerate(zip(words, results))
+                if open_(word, lemma)]
+        if todo:
+            guessed = self._one_reading(
+                None, self._lemmatize_batch_once, [words[i] for i in todo],
+                attested_only=attested_only, guess=True)
+            for i, lemma in zip(todo, guessed):
+                results[i] = lemma
+        return results
+
+    def _lemmatize_batch_once(self, words: list[str], *,
+                              attested_only: bool = False,
+                              guess: bool = True) -> list[str | None]:
+        """lemmatize_batch() in one call (see _lemmatize_once)."""
         results = []
         model_indices = []
         model_words = []
@@ -8594,13 +9026,16 @@ class Dilemma:
                         word, use_normalizer=False)
                     if byz:
                         pred = byz
+                        self._note_step(word, "byzantine")
                     # 2. Compound decomposition (linking vowel split)
                     elif (compound := self._decompose_compound(
                             word, guess=guess)):
                         pred = compound
+                        self._note_step(word, "compound")
                     # 3. Prefix stripping (known prefixes + base)
                     elif (pfx := self._prefix_strip_lookup(word)):
                         pred = pfx
+                        self._note_step(word, "prefix")
                     # 4. Heavy Byzantine normalization (with normalizer)
                     else:
                         byz_heavy = self._normalize_byzantine(
@@ -8613,10 +9048,13 @@ class Dilemma:
                                     else self._enclitic_fallback_reading(word))
                         if byz_heavy:
                             pred = byz_heavy
+                            self._note_step(word, "byzantine_heavy")
                         elif participle:
                             pred = participle
+                            self._note_step(word, "participle")
                         elif enclitic:
                             pred = enclitic
+                            self._note_step(word, "enclitic")
                 results[idx] = pred
 
         # The readings of whole-word shapes the steps miss or misread
