@@ -69,9 +69,13 @@ With `guess=False`, unresolved words return `None`, or an empty list in
 verbose mode. Lookup and deterministic rules still run. Tokens without Greek
 letters pass through unchanged.
 
-The default, `guess=True`, also tries the transformer when the earlier steps
-cannot resolve a word. If no acceptable lemma is found, it returns the input
-unchanged. Use `guess=False` when an explicit missing result is preferable.
+The default, `guess=True`, first reads the words as `guess=False` does and
+then tries the transformer for the words that call leaves open: those it
+does not answer, and those it answers only by a step the model outranks,
+such as compound splitting or the heavy Byzantine respelling (see
+[How Dilemma works](docs/design.md#pipeline-overview) for the full list).
+If no acceptable lemma is found, it returns the input unchanged. Use
+`guess=False` when an explicit missing result is preferable.
 Constructing `Dilemma` does not import ONNX Runtime or PyTorch; backend checks
 and model loading wait until inference is needed.
 

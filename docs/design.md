@@ -25,19 +25,33 @@ The exact order is implemented in [core.py](../dilemma/core.py).
 Closed-class forms, crasis, numerals, and elisions are handled before ordinary
 lookup. Exact spellings take priority over progressively normalized keys.
 Particle and verb-morphology rules and optional dialect/orthographic
-normalization then try further readings. Neural inference runs when the
-previous steps have not resolved a word and `guess=True`.
+normalization then try further readings. After them come the fallback steps:
+the light Byzantine normalization, compound decomposition, prefix stripping,
+the heavy Byzantine normalization (with the orthographic normalizer), the
+participle step and the enclitic step.
 
-Compound decomposition and additional Byzantine normalization can also run
-when the model leaves a form unresolved. The Byzantine normalization respells
-one sound at a time, in the order of its rule weights; a respelling that is a
-lookup row as written is taken before one that matches only under its
-monotonic key, and that before one that matches only under its
-accent-stripped key. These fallbacks remain available
-with `guess=False`; that setting skips neural inference, keeps a compound
-only when a dictionary lists its lemma, and suppresses the final
-unchanged-word result. Scalar, batch, and verbose methods share these
-rules but return different amounts of candidate metadata.
+With `guess=True` every public method first reads its words as with
+`guess=False`, and neural inference guesses only for the words that call
+leaves open: a word with no answer; a word answered only by the heavy
+Byzantine normalization; a word answered by compound decomposition or
+prefix stripping that is not written in capitals; and a word whose answer
+from the light normalization or the enclitic step is no head of the word
+lists, or only a Modern head while the word is written with polytonic marks
+or ends in `ωι` or `ηι` with an unmarked ι (unless `lang="el"`), or, in a
+tagged call, plainly disagrees with the tag. Those words are read again as
+before 1.3.33, with the model asked before the fallback steps. The answers
+of the tables, the crasis table, the reviewed readings and the other
+fallback steps come before a guess. A tagged call reads a word divided at a
+line end (`αὐ-τοῦ`) as the word undivided.
+
+The Byzantine normalization respells one sound at a time, in the order of
+its rule weights; a respelling that is a lookup row as written is taken
+before one that matches only under its monotonic key, and that before one
+that matches only under its accent-stripped key. With `guess=False` neural
+inference is skipped, a compound is kept only when a dictionary lists its
+lemma, and the final unchanged-word result is suppressed. Scalar, batch, and
+verbose methods share these rules but return different amounts of candidate
+metadata.
 
 Spelling suggestions use the separate `suggest_spelling()` API. They are not
 an automatic edit-distance correction pass over every lemmatized word.

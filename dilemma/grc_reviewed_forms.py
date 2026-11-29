@@ -136,6 +136,53 @@ GRC_REVIEWED_FORM_RECORDS: dict[str, dict[str, str]] = {
         "reason": "μεσούριον with the epic double σ.",
         "evidence": "Aristarchus (Ludwich): archive.org aristarchshomer00gramgoog, scan n568 (#161)",
     },
+    # Read in the corpus text (corpus-2026-11-28), where the steps gave
+    # another word (#161, #162).
+    "κἀνιδρύουσα": {
+        "lemma": "ἀνιδρύω",
+        "reason": "καὶ ἀνιδρύουσα: Diehl's apparatus to I 29, 19 reads καὶ ἀνιδρύουσα P: fuit fort. κἀνιδρύουσα, and his index of crasis lists it.",
+        "evidence": "Proclus, In Timaeum I (Diehl), apparatus to p. 29, 19 (corpus proclus.in-platonis-timaeum-commentaria proclus_timaeus_v1_0082.5) and III, index (proclus_timaeus_v3_0526.2) (#161)",
+    },
+    "φαρῶσαι": {
+        "lemma": "φαρόω",
+        "reason": "Aorist infinitive of φαρόω, plough: φαρῶσαι· ἀρύσαι, νεῶσαι (Hsch.), τὸ φαρῶσαι γεννῆσαι (Heraclit. All.); not παρωθέω.",
+        "evidence": "Hesychius φ (corpus hesychius-lexicography.lexicon-p-w hesychius_masked_0819.74); Heraclitus, Allegoriae 66 (#161)",
+    },
+    "ἐννοῦντος": {
+        "lemma": "ἐννοέω",
+        "reason": "ἐννοοῦντος printed without one ο: ὧν δι’ ἡμᾶς ὑπέμεινεν ἐννοῦντος τὸ μέγεθος, μὴ ἐννοῦντος ὅτι; not ἐννέω, swim in, whose participle is ἐννέοντος.",
+        "evidence": "Cyril of Alexandria, Epistulae paschales (corpus pg077_0287.2); Simplicius, In De caelo 1.37 (#162)",
+    },
+    "περιειλημένος": {
+        "lemma": "περιειλέω",
+        "reason": "Perfect passive participle of περιειλέω, wrap round, with the single μ of εἴλημαι (περιλαμβάνω has περιειλημμένος): τὴν λεοντὴν περιειλημένος, ὀθονίᾳ περιειλημένη, σῶμα θνητὸν περιειλημένος; the model guessed περιλαμβάνω and περιαιρέω.",
+        "evidence": "Scholia in Aratum, index (corpus scholia-in-aratum.scholia-in-aratum-scholia-vetera, under περιειλεῖν); Oribasius, Collectiones medicae; Chrysostom, De laudibus Pauli; Cyril, Contra Nestorium; Proclus, In Timaeum (#161)",
+    },
+    "περιειλημένη": {
+        "lemma": "περιειλέω",
+        "reason": "As περιειλημένος (above).",
+        "evidence": "As περιειλημένος (#161)",
+    },
+    "περιειλημένων": {
+        "lemma": "περιειλέω",
+        "reason": "As περιειλημένος (above).",
+        "evidence": "As περιειλημένος (#161)",
+    },
+    "περιειλημενος": {
+        "lemma": "περιειλέω",
+        "reason": "As περιειλημένος (above).",
+        "evidence": "As περιειλημένος (#161)",
+    },
+    "περιειλημενον": {
+        "lemma": "περιειλέω",
+        "reason": "As περιειλημένος (above).",
+        "evidence": "As περιειλημένος (#161)",
+    },
+    "ἐπινούντες": {
+        "lemma": "ἐπινοέω",
+        "reason": "ἐπινοοῦντες, contracted and printed with the accent on -ού-, as ἐννοῦντος is printed: παραμυθίαν τινὰ ... διὰ τῆς τῶν παιδίων προσηγορίας ἐπινούντες; not ἐπινέω, whose participle is ἐπινέοντες.",
+        "evidence": "Chrysostom, In principium Actorum hom. (corpus pg051_0148.3); in Expositiones in Psalmos (pg055_0473.1) the printed word stands for ἐπιγνόντες of Rom. 1.32, which this row does not mend (#162)",
+    },
 }
 
 GRC_REVIEWED_FORMS: dict[str, str] = {

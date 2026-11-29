@@ -49,9 +49,6 @@ CRASIS_TABLE = {
     "κἀκεῖθεν": "ἐκεῖθεν",
     "κἀνταῦθα": "ἐνταῦθα",
     "κεἰς": "εἰς",
-    "κᾷτα": "εἶτα",
-    "κᾆτα": "εἶτα",
-    "κἆτα": "εἶτα",
     "καὐτός": "αὐτός",
 
     # ὁ/ἡ + X crasis
@@ -71,6 +68,92 @@ CRASIS_TABLE = {
     "μεντἄν": "ἄν",
 }
 
+# Crasis words read in their places in the corpus (#161, #162). A POS cell
+# that other words of the same letters have (found under the monotonic key,
+# which drops the coronis) does not replace these readings.
+CRASIS_READ_IN_PLACE = {
+    # Where the crasis reading below or a row of the lookup gives another
+    # word. An elided form is listed with ’.
+    "κᾒν": "ἐάν",          # καὶ ἤν, Ionic ἐάν: κᾒν μὲν στρόφον ἔχῃ (Hp. Aph. 5.41, in Galen), not ἐν
+    "κᾦνον": "οἶνος",      # καὶ οἶνον (Ar. Ra. 511; Suda κ 2278), not ὦνος
+    "κἄγαθος": "ἀγαθός",   # ὀ δὲ κἄγαθος (Sappho fr. 50), not the name Ἄγαθος
+    "κἀγαθοῖ": "ἀγαθός",   # καλοὶ κἀγαθοῖ (Divisiones Aristoteleae), not ἀγαθόω
+    "κἀντραγεῖν": "ἐντρώγω",  # καὶ ἐντραγεῖν (Phrynichus, Pherecrates, in Athenaeus), not the infinitive
+    # καὶ ἄλλον, as the letters read, not εἴλλω. Its one place in the corpus
+    # (ἡ κἆλλον ὑψοῖ, καὶ οὐκ ἐλαττοῖ: Theophylact, In Ioannem) is μᾶλλον
+    # misread, where no reading of these letters is right.
+    "κἆλλον": "ἄλλος",
+    "κἀξια": "ἄξιος",      # οὐ κἀξια οὐδ’ αὐτῶν (apparatus, Excerpta de virtutibus), not ἐξιάομαι
+    # καὶ εἶτα, under every tag (Aelius Aristides, Eunapius, Sch. Ar. Ach.),
+    # not κάτος ADJ or καί CCONJ.
+    "κᾷτα": "εἶτα",
+    "κᾆτα": "εἶτα",
+    "κἆτα": "εἶτα",
+    "κᾷνταῦθα": "ἐνταῦθα",  # ἀλλὰ κᾷνταῦθα πάλιν (Galen, De placitis 9.4), not ε͂νταῦθα
+    # καλο- κἀγαθίας, divided at a line end, in both places (Libanius,
+    # Declamatio 1.154, Epistula 757.3), not the name Ἀγαθίας.
+    "κἀγαθίας": "καλοκἀγαθία",
+    # κἀδόκουν (καὶ ἐδόκουν) in Solon's lines, printed κἀδόκους: ἐλπίδ’ εἶχον
+    # ἀφνεὰν κἀδόκους ἕκαστος (Ath. Pol. 12), not δοκόω.
+    "κἀδόκους": "δοκέω",
+    # καὶ ἐκ, καὶ ἐξ and καὶ ἐκτός with καί's ι under the vowel or with
+    # the coronis printed as an accent, as κἀκ reads (Galen, Ars medica, De
+    # anatomicis administrationibus; Cassius Dio; Aristides Quintilianus),
+    # not κατά, the name Καξ or κάκτος.
+    "κᾀκ": "ἐκ",
+    "κἄκ": "ἐκ",
+    "κἂκ": "ἐκ",
+    "κᾀξ": "ἐκ",
+    "κᾀκτὸς": "ἐκτός",
+    "κᾀκτός": "ἐκτός",
+    "κἀκεὶ": "ἐκεῖ",       # κἀκεῖ with a grave: κἀκεὶ θεοὶ τὸν γάμον (Apollod.), not κέω
+    "καὐτῶν": "αὐτός",     # καὶ αὐτῶν (Proclus, In Rem publicam; Cedrenus), not καυτός, burnt
+    "Καὐτῶν": "αὐτός",
+    # ἀλλά after a stray Κ of the Patrologia text, as it prints Κἐκείνου:
+    # οὐ μόνον ἔφαγεν, Κἀλλὰ καὶ (Photius, In Matthaeum), and «ἀλλὰ τὸν υἱὸν
+    # read κἀλλὰ (Herodian, Περὶ παθῶν, Il. 4.400); not καλλά or κάλλος.
+    "κἀλλά": "ἀλλά",
+    "κἀλλὰ": "ἀλλά",
+    "Κἀλλά": "ἀλλά",
+    "Κἀλλὰ": "ἀλλά",
+    "κἀλλ’": "ἀλλά",       # Κἀλλ´ οὐδὲ ἡ Πέτρου (PG), read through its lowercase
+    "Κἀλλ’": "ἀλλά",
+    "τἀλλά": "ἄλλος",      # τἆλλα: πάντα τἀλλὰ οἱ παρῆν (Hdt. 3.132, in the Excerpta), not ἀλλά
+    "τἀλλὰ": "ἄλλος",
+    "τἆργον": "ἔργον",     # τὸ ἔργον (A. D. Conj. 495), not Ἄργος
+    "τἀπίσω": "ὀπίσω",     # τὰ ὀπίσω (Sch. E. Or. 1278), not ἔπισος
+    "τἄρρητα": "ἄρρητος",  # τί τἄρρητα (Sch. E. Or.), not θάρρος
+    "τἀληθὲ": "ἀληθής",    # τἀληθὲ<ς> (Phld. Rh.), not ἀλήθω
+    "τἀφ’": "ἀπό",         # τὰ ἀφ’ Ἑλλάδος (euripides.tlg0006-tlg013 540), not ἐπί
+    "τἀφ": "ἀπό",
+    "τοὐπ’": "ἐπί",        # τὸ ἐπ’ ἐμέ (E. Or. 1345, IA 1557; Lys. 12.17), not ὑπό
+    "τοὐπ": "ἐπί",
+    # τὸ ἔμπροσθεν: ἐς τοὔμπρος θεν, divided by a space (Aretaeus, two
+    # places), and εἰς τοὔμπρος (Photius, Lexicon), not the vernacular ὀμπρός.
+    "τοὔμπρος": "ἔμπροσθεν",
+    # The elided and the enclitic τοὔνεκα read as τοὔνεκα reads.
+    "τοὔνεκ": "τοὔνεκα",
+    "τοὔνεκ’": "τοὔνεκα",
+    "τοὔνεκέν": "τοὔνεκα",
+    # τὸ ἐναντίον with the accent of the crasis misplaced, as τοὐναντίον
+    # reads, not the adverb ἐναντίον.
+    "τοὔναντίον": "ἐναντίος",
+    "τοὔναντιον": "ἐναντίος",
+    "τἀναντίον": "ἐναντίος",
+    # τὸ αὐτόματον, as ταὐτομάτου and ταὐτόματα read: the dictionaries
+    # head αὐτόματος (ταὐτόματον ἐστι τῷ βίῳ, Stobaeus).
+    "ταὐτόματον": "αὐτόματος",
+    "ταὐτόματόν": "αὐτόματος",
+    # ταύτην printed with a smooth breathing in all twelve places of the
+    # corpus (τὴν σφραγῖδα ταὐτην, Epiph. Ancoratus), not τὴν αὐτήν.
+    "ταὐτην": "οὗτος",
+}
+CRASIS_TABLE.update(CRASIS_READ_IN_PLACE)
+
+# Apostrophe-shaped marks an elided form may end with; the table lists ’.
+_ELISION_MARKS = ("\u2019", "\u02bc", "\u1fbd", "\u1fbf", "'", "\u0384",
+                  "\u00b4")
+
 
 def resolve_crasis(form: str) -> str | None:
     """Resolve a crasis form to the lemma of its main content word.
@@ -78,7 +161,25 @@ def resolve_crasis(form: str) -> str | None:
     Returns the lemma if known, or None if the form is not recognized
     as crasis.
     """
-    return CRASIS_TABLE.get(form)
+    return _table_entry(CRASIS_TABLE, form)
+
+
+def read_in_place(form: str) -> bool:
+    """Whether *form*, or its lowercase spelling, is one of the crasis words
+    read in their places in the corpus (CRASIS_READ_IN_PLACE)."""
+    if not isinstance(form, str):
+        return False
+    return any(_table_entry(CRASIS_READ_IN_PLACE, spelling) is not None
+               for spelling in (form, form[:1].lower() + form[1:]))
+
+
+def _table_entry(table: dict, form: str) -> str | None:
+    if not isinstance(form, str):
+        return None
+    lemma = table.get(form)
+    if lemma is None and form[-1:] in _ELISION_MARKS and len(form) > 1:
+        lemma = table.get(form[:-1] + "\u2019")
+    return lemma
 
 
 # ---- Crasis restoration (#161, #162) -----------------------------------------
