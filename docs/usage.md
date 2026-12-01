@@ -760,8 +760,10 @@ its letters, not about its spelling: `ορους` holds `ὀρός` (the reading
 `ὀροῦς`), not a reading of `ὄρους`. Such an entry does not respell a
 reading the lookup holds for the form as written (`ὄρους` NOUN stays
 `ὄρος`), does not replace an article or crasis reading (`αὐτή` NOUN stays
-`αὐτός`), and under NOUN or PROPN does not replace exact lookup readings
-that are not verbs (`ὅλων` NOUN stays `ὅλος`, `Ἄργους` PROPN `Ἄργος`).
+`αὐτός`; no POS entry respells or replaces a crasis word of its own, so
+`κἂν` INTJ stays `κἄν` and `κἀπὶ` NOUN `ἐπί`), and under NOUN or PROPN does not replace exact
+lookup readings that are not verbs (`ὅλων` NOUN stays `ὅλος`, `Ἄργους`
+PROPN `Ἄργος`).
 It still replaces an exact verb reading under a nominal tag, as Byzantine
 misspellings need (`μοχθῶ` NOUN gives `μόχθος`). Under ADJ or PRON it does
 not replace exact readings that are not verbs either, when an Ancient

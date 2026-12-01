@@ -6,6 +6,408 @@ All notable changes to Dilemma are documented here. The format follows
 
 ## [Unreleased]
 
+This release reads a crasis word alike whatever its accent (#161). In 1.3.33
+`κἂν` read `κἀν`, `κἄν` read `ἄν` and `κἆν` read `κἄν`, so a correction
+between the grave and the acute moved corpus tokens from one lemma to
+another; all now read `κἄν`, the word LSJ heads and the hand-made treebanks
+lemmatize as a word of its own. `τἀγαθά` and `τἀγαθόν` read `ἀγαθός`, as
+their grave spellings did, and `χἄν` and `χἂν` read alike. It also fixes
+`κἀνιδρύουσα` (`ἐνιδρύω`), `ὁλκῇ` (`ὁλκή`, #162) and other wrong answers
+listed on #161 and #162, and answers ten of the eleven corrected corpus forms
+that 1.3.33 left without an answer. No data file changes: `lookup.db`, the
+POS tables and the Modern tables are those of 1.3.30, and the new readings
+are in the code (the crasis table and the reviewed rows), as in 1.3.32 and
+1.3.33. Measurements compare it with 1.3.33.
+
+### Measurements
+
+- **Corpus vocabulary** (the 971,887 forms of the `corpus-2026-11-30` form
+  table read with `Dilemma(lang="grc", skip_numeral_ordinals=True).lemmatize_batch()`,
+  counted by corpus tokens):
+  - **Without guessing:** 250 forms (31,650 tokens) change. 240 (31,590
+    tokens) change their lemma and 10 (60 tokens) get one; none loses its
+    answer.
+
+    | Kind | Forms | Tokens | Examples |
+    |---|---|---|---|
+    | κἄν and χἄν | 8 | 26,873 | `κἂν` `κἄν` (21,955, was `κἀν`), `κἄν` `κἄν` (2,779, was `ἄν`), `κᾶν` `κἄν` (142, was `κάω`), `χἂν` `χἄν` (75, was `εἷς`) |
+    | Other crasis words | 28 | 2,340 | `τοὐπίσω` `ὀπίσω` (574, was itself), `ταὐτά` `ταὐτός` (569, was `αὐτός`), `τἀγαθόν` `ἀγαθός` (235), `ταὐτό` `αὐτός` (205, was `ταὐτός`), `αὑτὴ` `αὐτός` (21) |
+    | The late -ιστάω read as -ίστημι | 132 | 1,485 | `συνιστάμενα` `συνίστημι` (167), `καθιστῶν` `καθίστημι` (78), `ὑφιστάμενα` `ὑφίστημι` (55), `συνδιίσταται` `συνδιίστημι` (8, was `συνδιϊστάω`); 7 forms of καθιστῶν (41 tokens) get an answer |
+    | The contracted -νου- read as -νοέω | 50 | 544 | `παρανοῦμεν` `παρανοέω` (was `παρανέω`); the bare `νουσιν`, `νουσι`, `νουσα` (see Known gaps) |
+    | `ὁλκή` | 12 | 340 | `ὁλκῆς` `ὁλκή` (116, was `ὁλκός`) |
+    | One word under two heads | 15 | 57 | `ἐντραγεῖν` `ἐντρώγω` (18), `ἐΰσκοπον` `εὔσκοπος` |
+    | Reviewed rows | 5 | 11 | `αὔελλαι` `ἄελλα` (3, no answer in 1.3.33), `κἀνιδρύουσα` `ἐνιδρύω`, `καταλειβόμενοι` `καταλείβω` (no answer), `λείψαντά` `λείπω` (was `λείβω`), `οἷόπερ` `οἷος` (was itself; 2 each) |
+
+    The table has none of the other corrected forms with new reviewed rows
+    (see Fixed), nor `Κεκάδοντος`, `ἐπίταδέ` or `καταλειβομένου`.
+  - **With guessing:** Of the 250 forms, 225 (31,562 tokens) change
+    with guessing too, to the same answer; 19 (73 tokens) already read with
+    guessing in 1.3.33 what they now read without it; and for 6 (15
+    tokens) the guess still answers first, as it does since 1.3.33 for a
+    word that only a late step reads (`νοῦσις` `νέος`, `συνοῦν` `συνίημι`,
+    `ἀπιστάων` `ἀπιστέω`; without guessing `νοέω`, `συννοέω`, `ἀφίστημι`).
+    Of a random 20,000 of the 94,302 forms that 1.3.33 leaves without an
+    answer without guessing, none reads otherwise with guessing; of a
+    random 200,000 of the forms it answers, 18 (134 tokens) change, all
+    among the 250: 17 -ιστάω forms and `οἷόπερ`. Of all 19,806 forms whose letters have
+    νου, 47 (592 tokens) change: 45 among the 250, and `νούντες` `νοέω`
+    and `περινοῦντα` `περινοέω` (5 tokens), which neither version answers
+    without guessing and whose guess went through a `-νέω` row.
+- **Corpus annotations, without guessing** (the 3,137,357 token and UPOS
+  pairs of the `corpus-2026-11-30` annotation sidecars, 81.6 million
+  tokens, read with
+  `Dilemma(lang="all", resolve_articles=True).lemmatize_batch_pos(guess=False)`):
+  620 pairs (35,372 tokens) change. 577 pairs (35,272 tokens) change their
+  lemma and 43 pairs (100 tokens) get one; none loses its answer.
+
+  | Kind | Pairs | Tokens | Examples |
+  |---|---|---|---|
+  | κἄν and χἄν | 66 | 32,414 | `κἂν` SCONJ `κἄν` (20,669, was `κἀν`), `κἂν` PART `κἄν` (6,079, was `καν`), `κἄν` SCONJ `κἄν` (2,619, was `ἄν`), `Κἂν` PROPN `κἄν` (1,332, was `κἀν`), `κἀν` SCONJ `κἄν` (22, was `ἐν`), `κἀν` and `Κἀν` CCONJ `κἄν` (7, was `ἐν`) |
+  | The late -ιστάω read as -ίστημι | 325 | 1,867 | `συνιστάμενα` VERB `συνίστημι` (227), `μεθισταμένου` VERB `μεθίστημι` (78), `ὑφιστάμενα` VERB `ὑφίστημι` (66), `κατεξανιστᾶται` VERB `κατεξανίστημι`, `συνδιίσταται` VERB `συνδιίστημι` (8, was `συνδιϊστάω`); 20 pairs (55 tokens) get an answer |
+  | The contracted -νου- read as -νοέω | 139 | 601 | `νοῦσαι` VERB `νοέω` (39, was `νέω`), `προεννοῦμεν` VERB `προεννοέω` (was `προενόω`), `μετανοῦσιν` VERB `μετανοέω` (no answer in 1.3.33) |
+  | Other crasis words | 43 | 375 | `τοὔνεκά` ADV `τοὔνεκα` (71, was `ἕνεκα`), `τοὔνεκεν` ADP `τοὔνεκα` (55, was `ἕνεκα`), `Ταὐτὸν` PROPN `ταὐτός` (39, was `αὐτός`), `κἤν` SCONJ `ἐάν` (38, was itself), `κᾀκεῖ` ADJ `ἐκεῖ` (38, was `ἀικής`), `κἀχθές` ADV `ἐχθές` (8, was `χθές`), `κἀπὶ` NOUN `ἐπί` (was `ἄπιος`) |
+  | One word under two heads | 22 | 84 | `ἐντραγεῖν` VERB `ἐντρώγω` (27) |
+  | Reviewed rows | 20 | 26 | `αὔελλαι` NOUN `ἄελλα` (3), `ἐπίταδέ` ADV `ἐπίταδε` (2), `Ἀριόχον` PROPN `Ἀριόχος`, `ἀάβυκτον` ADJ `ἀάβακτος`, `Ὑσαεῖς` PROPN `Ὑσαεῖς`, `Κεκάδοντος` PROPN `χάζω` (no answer in 1.3.33); `κἀνιδρύουσα` VERB `ἐνιδρύω` (2), `λείψαντά` NOUN `λείπω` (2), `Οἷόπερ` ADV `οἷος` |
+  | `ὁλκή` | 5 | 5 | `Ὁλκῇ` PROPN `ὁλκή` (was `ὁλκός`); the lowercase forms tagged NOUN read `ὁλκή` already |
+
+  Tagged, the lowercase forms of `τἀγαθ-` and `μεντἄν` and the lowercase
+  `ταὐτ-` under PRON and ADJ do not change: their POS cells already gave
+  `ἀγαθός`, `μέντοι`, `αὐτός` under PRON and `ταὐτός` under ADJ. The
+  `ταὐτ-` pairs that change (5 pairs, 45 tokens) are capitalized or tagged
+  DET.
+- **Corpus annotations, with guessing** (`lemmatize_batch_pos()` with
+  `guess=True`, the annotations' own call): of the 620 pairs, 541 (35,232 tokens) change with guessing
+  too, to the same answer; 56 (112 tokens) already read with guessing in
+  1.3.33 what they now read without it; and for 23 (28 tokens) the guess
+  still answers first (`συνεννούμεθα` VERB `συμφέρω`, `ἀπιστῶντων` VERB
+  `ἀπιστέω`; without guessing `συνεννοέω`, `ἀφίστημι`). Of a random 20,000
+  of the 1,225,874 pairs that 1.3.33 leaves without an answer without
+  guessing, none reads otherwise with guessing; of a random 200,000 of
+  the pairs it answers, 29 (62 tokens) change, all -ιστάω pairs among the
+  620. Of all 58,240 pairs whose letters have νου, 130 (663 tokens)
+  change: 122 among the 620, and 8 (9 tokens) that neither version
+  answers without guessing and whose guess went through a `-νέω` row
+  (`περινοῦντα` VERB `περινοέω`, `παρανοῦσαν` VERB `παρανοέω`). Before
+  the compound fix under Fixed, `δημαίνουσιν` VERB (2 tokens) and
+  `μαρμαίνουσιν` VERB read `δημαινοέω` and `μαρμαινοέω` here.
+- **Speed.** The form table reads in 115 and 114 seconds, against 124 and
+  111 for 1.3.33 (two runs each, one after the other in one job). The table
+  is read with a grave folded only for a word that has one or is not in
+  NFC.
+- **Benchmarks.** `bench_fast.py` (AG 99.7%, Katharevousa 95.6%, Demotic
+  96.0%), the regression gate, `eval/eval_dbbe.py` with and without gold
+  POS and `eval/eval_gorman_gold.py` (93.9%) give the same output as for
+  1.3.33.
+- **Annotation evaluation** (the tagger and the lemmatizer, as the
+  annotations run them): the same scores as 1.3.33, Gorman test 95.98%
+  (folded), DBBE 7,411 of 8,299, synthetic OCR 4,683 of 5,025. Three DBBE
+  predictions change, `κἂν` from `κἀν` or `καν` to `κἄν`, which the folded
+  score counts alike.
+- **What was read.** Every change of the untagged table and of the tagged
+  reading without guessing (the 250 forms and 620 pairs above), the
+  largest in their corpus places; the -ιστάω changes respell the head of
+  the same verb, apart from a few rows of other words misread (see Known
+  gaps).
+- **Review.** Six independent reviews, each by a fresh read-only session
+  given the diff, the issue texts and the change files. They led to the
+  tests of the calls with guessing that run in CI (a stand-in model), the
+  rule for the crasis words whose reading no tag changes and every spelling
+  of τοὔνεκα, the `-ιστάω` with a diaeresis, the Known gaps below and
+  corrected counts. The guess samples found the compound step's unlisted
+  `-νοέω` compounds (see Fixed); the sixth review checked that fix.
+
+### Fixed
+
+- **Crasis words read alike whatever their accent** (#161). The crasis table
+  is read with a grave as an acute, and a capitalized word that opens with
+  a consonant under its lowercase spelling. Where two spellings of one word
+  read differently, the reading is the one the hand-made treebanks give
+  (the AGDT and the Gorman trees); for a word they lack, the reading of the
+  spelling the corpus has most. A head list alone does not decide: the VLG
+  heads τἄν, μεντἄν and κἤν as well as κἄν and χἄν. χἄν is the one
+  exception: its commoner spelling χἂν read `εἷς`, which its letters cannot
+  spell, so both read the head of the VLG and the Perseus lexica.
+  - **κἄν** (καὶ ἄν, καὶ ἐάν): `κἂν` and `Κἂν` (23,705 tokens of the form
+    table, were `κἀν`), `κἄν` and `Κἄν` (2,889, were `ἄν`), `κᾶν` and `Κᾶν`
+    (202, κἄν without its coronis, were `κάω`) and `κἆν` read `κἄν`, as do
+    the spellings with καί's ι under the vowel (`κᾂν`, `κᾄν`) or another
+    breathing or accent (`κἅν`, `κἇν`, `κᾷν`). The hand-made treebanks
+    lemmatize κἂν as a word of its own: the AGDT `κἀν` 34 times against
+    `ἐάν` 5 and `ἄν` 4, the Gorman trees `κἀν` or `κἄν` 13 times against
+    `ἐάν` 7. LSJ heads `κἄν`; its `κἀν` is καὶ ἐν, which reads `ἐν`. GLAUx,
+    lemmatized by machine, gives `ἐάν` (about 4,100 times) or `ἄν` (1,300).
+    A tagged call reads `κἄν` under every tag (`Κἂν` INTJ read `ἄν`, `κἂν`
+    CCONJ `κἀν`, `κᾄν` ADP `ἐν`).
+  - The unaccented `κἀν` is LSJ's κἀν, καὶ ἐν, and reads `ἐν` as before,
+    as the tagger's ADP (κἀν τούτῳ, 4,439 tokens). Tagged SCONJ, CCONJ,
+    PART or ADV it is κἂν with its accent lost and reads `κἄν`: κἀν μὴ
+    ὄντως δίκαιον ᾖ, κἀν ἐπ’ ἄπειρον λεπτύνηται, κἀν εἰ στάδια ἑκατόν (20
+    of the 22 places tagged SCONJ, 5 of the 6 tagged CCONJ, all 5 tagged
+    PART and 3 of the 4 tagged ADV in the annotations; they read `ἐν` and,
+    as PART, `καν`). The other four are καὶ ἐν and now read `κἄν`: κἀν
+    τούτῳ (Thucydides) and κἀν μυχῷ (Aeschines' quotation) tagged SCONJ,
+    κἀν τοῖς ἐφεξῆς (CCONJ) and Κἀν τούτῳ (ADV). `κᾀν`, with καί's ι under
+    the vowel, is καὶ ἐν at every place and under every tag it has (κᾀν
+    τοῖς ἐφεξῆς) and keeps `ἐν`.
+  - `χἄν` and `χἂν` read `χἄν` (καὶ ἃ ἄν, S. OC 13, as the VLG and the
+    Perseus lexica head it; were itself and `εἷς`). The treebanks do not
+    have it. In the corpus nearly every one is κἂν misread, but the letters
+    read no other word.
+  - `τἀγαθά` and `τἀγαθόν` read `ἀγαθός` (were themselves), as
+    `τἀγαθὰ` and `τἀγαθὸν` do and as the AGDT and GLAUx lemmatize them.
+  - `κἤν` `ἐάν` (was itself), `τἄν` `ἄν` (was itself), `κἀπί` and `τοὐπί`
+    `ἐπί`, `τοὐμφανές` `ἐμφανής`, `τωὐτό` `αὐτός`, `τὠφθαλμώ` `ὀφθαλμός`,
+    `κᾀμοί` `ἐγώ` (was `κάμνω`), as their grave spellings read; `κἀκεί`
+    `ἐκεῖ` (was `κέω`), as `κἀκεὶ` reads; `κἀχθὲς` `ἐχθές` (was `χθές`), as
+    `κἀχθές` reads (the coronis stands for the ἐ- of ἐχθές; AGDT `ἐχθές`).
+    κἤν, the Ionic καὶ ἤν (ἐάν), which the treebanks do not have, reads as
+    κἢν (265 tokens) did; τἄν (τοι ἄν) reads as the AGDT lemmatizes τἂν
+    (`ἄν`, 13 times).
+  - `αὑτὴ` `αὐτός` (21 tokens, was `αὑτός`) and `τοὒνομα` `ὄνομα` (9, was
+    `τοὔνομα`), as `αὑτή` and `τοὔνομα` read: αὑτὴ is ἡ αὐτή (οὐχ αὑτὴ ἦν
+    ἥπερ νῦν, Plato) or αὐτή misprinted, and the AGDT lemmatizes τοὔνομα
+    `ὄνομα` (30 times).
+  - `μεντἄν` and `μεντἂν` read `μέντοι`, as the treebanks lemmatize both
+    (the AGDT and the Gorman trees, three times); `μεντἄν` read `ἄν`.
+  - The forms of ταὐτός follow the treebanks, which read τὸ αὐτό as
+    `αὐτός` and the other forms they have as `ταὐτός` (the AGDT and the
+    Gorman trees:
+    ταὐτό and ταὐτὸ `αὐτός` 33 times, `ταὐτός` none; ταὐτόν and ταὐτὸν
+    `ταὐτός` 27, `αὐτός` 6; ταὐτά and ταὐτὰ `ταὐτός` 14, `αὐτός` 8; ταὐτοῦ
+    and ταὐτῷ `ταὐτός` 10, `αὐτός` 2): `ταὐτά` `ταὐτός` (569 tokens, was `αὐτός`),
+    as `ταὐτὰ` reads (2,308); `ταὐτό` `αὐτός` (205, was `ταὐτός`), as
+    `ταὐτὸ` reads (1,851); `Ταὐτὸν` `ταὐτός` (46, was `αὐτός`), as
+    `ταὐτὸν` reads. Tagged, the POS cells still decide for the lowercase
+    forms (`ταὐτὰ` PRON `αὐτός`, `ταὐτὸν` ADJ `ταὐτός`), as the treebanks'
+    own tags do. A capitalized form tagged PROPN, under which no cell
+    answers, reads as untagged (`Ταὐτὸν` PROPN `ταὐτός`, was `αὐτός`);
+    under PRON it reads `αὐτός`.
+  - A capitalized word that opens with a vowel is left to the lookup: at the
+    head of a sentence `Οὑκ` is mostly Οὐκ misprinted and `Αὑτοῦ` the
+    reflexive, which the lowercase `οὑκ` (`ἐκ`) and `αὑτοῦ` (`αὐτός`) of the
+    table would misread.
+- **A crasis word of its own** read in its places (`κἄν`, `χἄν`,
+  `τοὔνεκα`, `καλοκἀγαθία`: a lemma that keeps the coronis) keeps that
+  reading under every tag, as no POS cell may respell or replace it. Every
+  spelling of τοὔνεκα (`τοὔνεκα`, `τοὔνεκά`, `τοὔνεκεν`, `τοὔνεκέν`,
+  `τοὔνεκ’`) is read so, as the AGDT lemmatizes τοὔνεκα, τοὔνεκά and
+  τοὔνεκ’ (28 times). In 1.3.33 `τοὔνεκά` ADV, `τοὔνεκεν` ADP and
+  `τοὔνεκέν` ADP read `ἕνεκα` from POS cells, while `τοὔνεκα` ADV read
+  `τοὔνεκα`.
+- **Crasis words whose reading no tag changes** keep it under every tag:
+  καί, μέντοι or the article with ἐγώ, a preposition, a conjunction or an
+  adverb (`κἀγώ` and `κᾀγώ` `ἐγώ`, `κἀπί` and `κᾀπί` `ἐπί`, `κἤν` `ἐάν`,
+  `κἆτα` `εἶτα`, `κἀχθές` `ἐχθές`, `τοὐπίσω` `ὀπίσω`, `τἀκεῖ` `ἐκεῖ`,
+  `μεντἄν` `μέντοι`). A POS cell gave some of them another lemma under
+  some tag: a mistagged place (`κἤν` ADP `ἐν`, `κἀγὼ` and `κᾀγὼ` NOUN
+  `ἀγός`, `κἆτα` NOUN `ἄτη`, `κἀπὶ` and `κᾀπὶ` NOUN `ἄπιος`, `τοὐπίσω` ADJ
+  `ἔπισος`, `τἀκεῖ` VERB `ἀκέομαι`), the word read as two (`μεντἂν` INTJ
+  `ἄν`, beside PART `μέντοι`) or another treebank's head (`κἀχθές` ADV
+  `χθές`). The AGDT and the Gorman trees lemmatize so those they have (the AGDT
+  `κἀγὼ` `ἐγώ` 35 times, `κἀπὶ` `ἐπί` 20, `κἀχθές` `ἐχθές`; the Gorman
+  trees `κἀγὼ` `ἐγώ` 6, `μεντἂν` `μέντοι`); the other lemmas are cells of
+  the other sources (GLAUx `κἀπὶ` NOUN `ἄπιος`, `κἤν` ADP `ἐν`). `κᾀγώ`
+  and `κᾀπί`, with καί's ι under the vowel, join the crasis table for
+  this: the lookup read them `ἐγώ` and `ἐπί` untagged, and `κᾀπί` with
+  the acute not at all.
+- **Crasis words that 1.3.33 read otherwise than their kin** (#161):
+  `κᾀκεῖ` `ἐκεῖ` (28 tokens, was `ἀικής`; ἀλλὰ κᾀκεῖ τὴν πρώτην, Galen),
+  `κᾀπ’` and `κᾀπ` `ἐπί` (κᾀπ was `ΚΑΠ`, κᾀπ’ tagged ADJ or ADP `αἰπός`;
+  καὶ ἐπ’ at its three places in Galen: ὥς γε κᾀπ’ αὐτῶν, ὡσαύτως κᾀπ’
+  ἐκείνης, ἐμίγνυε γὰρ οὖν κᾀπ’ ἐκείνων), `κᾀθ’`
+  `εἶτα` (was `κατά`; κᾀθ’ οὕτω, Anna Comnena), `τοὐπίσω` and `τοὔπισω`
+  `ὀπίσω` (608, were `τοὐπίσω` and nothing; LSJ τοὔπισω, crasis for τὸ
+  ὀπίσω), `τοὔμπροσθεν` `ἔμπροσθεν` (183, was itself), `τοὐντεῦθεν`
+  `ἐντεῦθεν` (180, was itself), as `τἀπίσω`, `τοὔμπρος` and `Τοὐντεῦθεν`
+  read and as GLAUx lemmatizes them (`ὀπίσω` 247 times, `ἔμπροσθεν` 116,
+  `ἐντεῦθεν` 137).
+- **κἀνιδρύουσα** reads `ἐνιδρύω` (was `ἀνιδρύω`). Diehl prints ἀνιοῦσα καὶ
+  ἐνιδρύουσα at In Tim. I 29, 19; the reviewed row of 1.3.33 took his
+  apparatus, καὶ ἀνιδρύουσα P: fuit fort. κἀνιδρύουσα, for the text.
+- **ὁλκή** (#162): the feminine singular `ὁλκή`, `ὁλκῆς`, `ὁλκῇ`, `ὁλκήν`
+  reads the noun `ὁλκή`, weight, dose (LSJ), where a Wiktionary row gave the
+  adjective `ὁλκός`: μνᾶ ὁλκῇ Αἰγιναία (Plutarch) and the doses of
+  Dioscorides. The plural (ταῖς ὁλκαῖς νοήσεσι, Proclus) and the masculine
+  keep `ὁλκός`.
+- **One word under two heads** (#161), now under one:
+  - the late `-ιστάω` of an `-ίστημι` (LSJ ἱστάω, a late form of ἵστημι), as
+    the participle step reads it since 1.3.33 and as the treebanks mostly
+    lemmatize it (καθίστημι 9 times against καθιστάω 2, συνίστημι 7 against
+    3, ἐφίστημι 7 against none): the 51 `-ιστάω` of the lookup and the
+    dictionaries whose `-ίστημι` a dictionary heads, and the three they
+    spell with a diaeresis (`διϊστάω`, `περιϊστάω`, `συνδιϊστάω`), read as
+    that verb, spelled as the treebanks and the participle step spell it
+    (`συνιστάμενα` `συνίστημι`, `καθιστῶν` `καθίστημι`, `ἐφιστῶν`
+    `ἐφίστημι`, which `ἐφιστῶντες` read, `διιστῶν` and `διϊστῶν`
+    `διίστημι`), and `συνιστῶντας` reads `συνίστημι` (was the Modern
+    `συνιστώ`). `ἀριστάω`, to breakfast, `κυβιστάω`, to tumble, and their
+    compounds are other verbs, and the rows of `ἐπιστάω` are mostly
+    ἐπίσταμαι misread (`ἐπιστᾶσθαι`, `ἐπίσται`).
+  - A form with the contracted -ου- of a `-νοέω` reads that verb, not `νέω`
+    or its compounds, which contract ε only with ε and ει: `παρανοῦμεν`
+    `παρανοέω`, `ἐπινούσιν` `ἐπινοέω`, `νοῦν` VERB `νοέω` (were `παρανέω`,
+    `ἐπινέω`, `νέω`), as the participle step reads `ἐπινούντες` and
+    `ἐννοῦντος` since 1.3.33. Most places of the bare `νοῦσα`, `νούσης`,
+    `νοῦσι` and `νουσιν` (about 450 tokens) are the ends of words divided at
+    a line end (`ἐγκυμο-νοῦσα`, `προβαι-νούσης`), where neither answer is
+    right. With guessing, the compound step builds no compound that no
+    dictionary lists on a `-νοέω` read so: `μαρμαίνουσιν` VERB is not
+    `μαρμαινοέω` (1.3.33 left it as it is), and `δημαίνουσιν` VERB keeps
+    `δειμαίνω`.
+  - `ἐϋσκόπῳ` and `ἐΰσκοπον` `εὔσκοπος`, LSJ's and Cunliffe's head, which
+    `ἐυσκόπῳ` reads (were `ἐΰσκοπος`); `ἐϋστρεφὲς` `ἐϋστρεφής` (LSJ, was
+    `ἐυστρεφής`); `κάββαλλε` `καταβάλλω`, as `κάββαλε` reads (LSJ κάββαλε,
+    Ep. for κατέβαλε; was `καββάλλω`); `ἐντραγεῖν`, `ἐντραγών` and
+    `ἐντραγοῦσαν` `ἐντρώγω`, as `ἐνέτραγον` and `κἀντραγεῖν` read (were
+    `ἐντραγεῖν`).
+- **Corrected corpus forms that 1.3.33 left without an answer** (#161),
+  read in their places, now have reviewed rows. The `corpus-2026-11-30`
+  form table measured below has none of them (its `αὔελλαι` is another
+  place); the annotation sidecars have one token each of eight:
+  - `Αὔελλαι` `ἄελλα` (Aeolic, LSJ αὔελλα; the gloss Αὔελλαι· ἄελλαι in
+    Bergk's lyric fragments);
+  - `αὐέρα` `ἀήρ` (accusative of the Aeolic αὐήρ, which the lookup reads
+    `ἀήρ`);
+  - `προαναφωνήσῃ` `προαναφωνέω` (LSJ), and `προϋπεδηλώθη` `προϋποδηλόω`,
+    which the lookup gives `προϋπεδήλωσε` and `προϋποδηλοῖ`;
+  - `Στύλλαν` `Στύλλα` (ἔγημε δὲ οὗτος Στύλλαν: a feminine accusative in
+    -αν);
+  - `Ἀριόχον`, `Ἀριόχος` and `Ἀριόχῳ` `Ἀριόχος`, the nominative the
+    excerpt of Josephus prints (see Known gaps);
+  - `Ὑσαεῖς` `Ὑσαεῖς`, the head of an entry of Stephanus;
+  - `Ἀραβαιγύπτιοι` `Ἀραβαιγύπτιος`, in the singular as the lookup reads
+    the DGE's plural heads (`Αἰγεσταῖοι` `Αἰγεσταῖος`);
+  - `ἀάβυκτον` `ἀάβακτος`: Cyril's spelling of the gloss ἀάβηκτον, which LSJ
+    gives under ἀάβακτοι and the DGE under ἀάβακτος;
+  - `ἐΰτρεφον` `τρέφω`: Homer's ἐῢ τρέφον (Il. 14.202), quoted as one word
+    by Eustathius, whose θέμα εὐτρέφω no dictionary heads.
+
+- **Wrong answers listed on #162**, read at their corpus places, now have
+  reviewed rows:
+  - `καταλειβόμενοι` and `καταλειβομένου` `καταλείβω` (no answer without
+    guessing since 1.3.31): οἱ σταλαγμοὶ καταλειβόμενοι (Alciphron), and
+    Eustathius on μέλιτος καταλειβομένοιο. 1.3.30 read them through the
+    nominative `καταλειβόμενος`; since 1.3.31 the participle step takes the
+    verb of a nominative only if the POS tables tag some form of it VERB,
+    and they have no form of καταλείβω (see Known gaps);
+  - `ἐπίταδέ` `ἐπίταδε` (no answer since 1.3.31), as `ἐπίταδε` reads: the
+    adverb with the accent of the enclitic that follows (ἐπίταδέ ἐστιν,
+    Damascius);
+  - `Κεκάδοντος` `χάζω` (no answer), as `κεκάδοντος` reads: κεκαδών, which
+    LSJ gives under χάζω, printed capitalized in a list of words of the
+    Etymologicum Gudianum, where the accent check of a capitalized
+    participle left it none;
+  - `οἷόπερ` `οἷος` (was itself), as `οἷόσπερ`, `οἷάπερ` and `οἷοίπερ` read
+    (οὐχ οἷόπερ οἱ γραφόμενοι, Diocles);
+  - `λείψαντά` `λείπω` (was `λείβω`): λείψαντά ποτε τῆς ἰδίας σοφίας
+    (Athanasius), as `λείψας` reads.
+
+### Known gaps
+
+- **The forms of ταὐτός keep two heads**, as the treebanks give them:
+  `ταὐτό` and `ταὐτός` read `αὐτός`, the other forms `ταὐτός`; tagged
+  PRON the POS cells give `αὐτός`.
+- **διίστημι, ἀντιπεριίστημι and ἀποδιίστημι under two spellings:** the lookup
+  reads 164 forms of the table (2,425 tokens) as LSJ's `διΐστημι` and 107
+  (1,719) as `διίστημι`, 6 (18) as `ἀντιπεριΐστημι` and 15 (96) as
+  `ἀντιπεριίστημι`, and 4 (8) as `ἀποδιΐστημι` and 3 (7) as
+  `ἀποδιίστημι`, as 1.3.33 did. The 13 forms of `διιστάω`, `διϊστάω` and
+  `ἀποδιιστάω` (75 tokens) now join the spelling with ι, as the treebanks
+  spell διίστημι (45 times, never `διΐστημι`) and as the participle step
+  gives it. `περιίστημι` is read one way in the table (238 forms; none
+  reads `περιΐστημι`); one annotation pair, `περιΐστασο` VERB, reads
+  `περιΐστημι` from its POS cell.
+- **Rows of the -ιστάω that are other words misread** keep their wrong
+  verb under its new spelling: `ὕφιστος` and `ὕφιστον` (5 tokens, mostly
+  ὕψιστος) read `ὑφίστημι`, `ἀπιστάων`, `ἀπισταὼν` and `ἀπιστῶντων` (of
+  ἀπιστέω) `ἀφίστημι`, and `διανυστὰ` ADJ (of διανυστός) `διανίστημι`;
+  they read the -ιστάω before.
+- **Tags that choose between two readings of a crasis word:** tagged, the
+  POS cells still decide for `ταὐτ-` (see above), `αὑτοῦ` PRON
+  (`ἑαυτοῦ`), `αὑτή` and `αὑτὴ` ADJ (`αὑτός`, 26 tokens), `οὑκ` ADV
+  (`οὐ`, mostly οὐκ misprinted), `ὤριστος` ADJ (`ἀγαθός`, as the
+  treebanks read ἄριστος ADJ, 33 tokens; untagged `ἄριστος`),
+  `τοὐναντίον` ADV (`ἐναντίον`, 7; untagged `ἐναντίος`), `ταὐτόματον` NOUN
+  (`αὐτόματον`, 2; untagged `αὐτόματος`) and `τἄν`, which the AGDT reads
+  once as τὰ ἐν (`τἂν` ADP `ἐν`). Cells that no rule above reaches remain,
+  at no place of the corpus: `τἄν` and `τἂν` VERB read `εἰμί`, `ὤριστος`
+  NOUN `ὁ`, and `κἀμὲ` VERB `κάμνω` and PROPN `Καμέ`: crasis words that
+  the lookup reads and the crasis table does not have (κἀμέ, καὶ ἐμέ) are
+  outside the rule, which is a list, not a test of the letters.
+- **Other forms of the names with reviewed rows** have none:
+  `Ἀραβαιγυπτίων`, which the corpus does not have, reads itself with
+  guessing.
+- **Participles whose verb the POS tables lack:** the participle step reads
+  an oblique `-μενος` participle through its nominative only if the POS
+  tables tag some form of the nominative's verb VERB, so a participle of
+  another verb that no row has keeps no answer without guessing, as
+  `καταλειβόμενοι` and `καταλειβομένου` did before their reviewed rows.
+- **Under `lang="el"`** a polytonic crasis spelling with a grave or a
+  capital now reads as its table entry (`κἂν` `κἄν`, `Ταὐτὸν` `ταὐτός`), as
+  under `"grc"` and `"all"`; monotonic text does not change.
+- **`Νεουάντων` still has no answer:** the Novantae of Britain (εἰς τὴν τῶν
+  Νεουάντων χερσόνησον, Marcian's periplus), whom none of the head lists
+  has. The genitive plural can come from a nominative in -αι or in -ες,
+  so the nominative is not certain.
+- **Names under more than one head:**
+  - `Ἀριόχον`, `Ἀριόχος` and `Ἀριόχῳ` read `Ἀριόχος`, the nominative the
+    excerpt prints. Josephus, whom it copies, has `Ἀριόχης`, which the
+    treebank POS audit rejects under a tag because no lexicon heads it.
+  - The forms of Amphiaraus' father read `Οἰκλῆς` (`Ὀϊκλῆα`, `Ὀϊκλέα`,
+    `Οἰκλέους`), `Ὀϊκλῆς`, `Ὀϊκλέης` (`Ὀϊκλέος`, `Ὀϊκλέους`) or
+    `Ὀϊκλείης`, as the table's rows give them.
+- **One verb under three heads:** the forms of μίσγω, μίγνυμι and μείγνυμι
+  read whichever head their row has (`μίσγοντο` `μίσγω`, `μίσγοντό`
+  `μίγνυμι`). One head for all would change at least 165 forms of the
+  table, and the choice is a decision of its own.
+- **Answers right for the letters and wrong at their places:**
+  - `παρανοῦντες` and `παρανοῦντα` read `παρανοέω` and `ἀπονοῦντος`
+    `ἀπονοέω`, but at every corpus place the words are misread
+    (παραινοῦντες, παραινοῦντι, ἀνοίγοντες, παραυτίκα and, at three
+    places, ἀτονοῦντος in Chrysostom; παραινοῦντα in Eustathius).
+  - Most of the 449 tokens of the bare `νοῦσα`, `νούσης`, `νοῦσι`,
+    `νουσιν` and the like that now read `νοέω` are the ends of words
+    divided at a line end, where `νέω` was not right either.
+  - Some forms that now read a `-νοέω` are no forms of it, and their
+    `-νέω` was wrong as well: `ἐννοῦν` (17 tokens) and `ἐννουν` (7) are at
+    most places the adjective ἔννους misprinted (ζῷον ἔμψυχον ἔννουν,
+    after the Timaeus) and read `ἐννοέω`; `ἐνοῦντα` and `ἐνοῦντος` (4),
+    ἑνοῦντα of ἑνόω with a smooth breathing, read `νοέω`; `συνοῦν` (2) and
+    `Σὺνοὖν` ADV are σὺν οὖν run together and read `συννοέω`; `νοῦν'` NOUN
+    and its spellings with another stray mark (3) are the noun νοῦς and
+    read `νοέω`.
+  - Words that only the accent-blind step of the lookup matches to a row
+    of a contracted -νου- verb form read the verb, as they read its -νέω
+    before: `πρόνουν` `προνοέω` (the adjective πρόνους), `ὑπὸνουν`
+    `ὑπονοέω` (ὑπὸ νοῦν run together). `ἀγχίνουσι` and `ἀμφίνουσι` (the
+    adjectives ἀγχίνους and ἀμφίνους), whose `-νέω` no dictionary heads,
+    had no answer and read `ἀγχινοέω` and `ἀμφινοέω`.
+  - `κἀκεί` now reads `ἐκεῖ`, but some of its places are `κἀκεί-νους`
+    divided at a line end.
+  - `τἀλλὰ` reads `ἄλλος` (3 tokens): τἆλλα in Constantine's excerpt of
+    Herodotus, but ἀλλ’ in Hermogenes' quotation of Demosthenes. One
+    `καὐτῶν` (ἐφ’καὐτῶν, Ps.-Dionysius) is ἐφ’ ἑαυτῶν.
+  - `οὐκυτὸν` reads `οὔκω` (2 tokens): a corrupt word of Alcaeus as Bergk
+    prints it, where no answer is right. A reviewed row cannot say that a
+    form has no answer.
+- **Left of #162:** `Μέλαινά` reads `Μελαίνα` and `λείψαντα` `λείβω`
+  through rows of their own, which a reviewed row cannot replace: the four
+  corpus places of Μέλαινά are μέλας (Μέλαινά εἰμι καὶ καλή), and most of
+  the 26 of λείψαντα are λείπω (λείψαντα τὴν τάξιν, μήτε λείψαντα μήτε
+  πλεονάσαντα) or λείψανα misprinted (τὰ λείψαντα τούτων); `ἀξιό` ADJ the river `Ἀξιός` (24 places,
+  nearly all `ἀξιό-` divided at a line end, where no answer is right);
+  `Ἁγίαν` PROPN `Ἀγίας` and `Ὑδρα` PROPN `ὕδρος`; `όπερ` PRON the Modern
+  `όπερ`; Homer's demonstrative `ὃ`; `εἔ` VERB `ἐγώ`, `οὐν’` CCONJ `Οὐνέ`,
+  `κἂθ’` ADV `ἔτι` and `ἄμοργύν` NOUN `Ἀμοργός`, garbled or misprinted words
+  where a reviewed row would guess; `ἐξὺπερ` no answer; `φληναφούντων`
+  `φληναφάω`; the action nouns `ἠχήσει`, `μερίσει`, `θειώσει`, `ὑπνώσει`
+  and `ἡλώσει` NOUN, which read their verbs.
+- **Gaps of 1.3.33 that remain:** `κἆλλον` and the other crasis readings
+  listed there, `τἀφ` and `κἂκ`, the three `τοὔναντίον` spellings tagged
+  ADV, `ἐπινούντες` and the answers of the participle step. Three are fixed:
+  `κἀκεί` (now `ἐκεῖ`), `κἀν` and `κἂν` tagged PART (both now `κἄν`) and
+  `νοῦν` VERB (now `νοέω`).
+
 ## [1.3.33] - 2026-11-29
 
 This release makes the table and reviewed answers win over the model's guess

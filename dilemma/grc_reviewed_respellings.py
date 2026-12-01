@@ -47,6 +47,61 @@ REVIEWED_LEMMA_RESPELLINGS = {
     "προὐννέπω": "προεννέπω", "προέργου": "προὔργου", "ἆισμα": "ᾆσμα",
     "εὐύδροις": "εὔυδρος", "Ἰάπυγες": "Ἰᾶπυξ", "τοῦνομα": "ὄνομα",
     "κυανόχρωτος": "κυανόχρως", "προνοοῦμαι": "προνοέω",
+    # One word under two heads (#161): LSJ heads εὔσκοπος (Ep. ἐΰσκ-), which
+    # ἐυσκόπῳ reads, where ἐϋσκόπῳ read ἐΰσκοπος; ἐυστρεφής drops the
+    # diaeresis of LSJ's and Cunliffe's ἐϋστρεφής; καββάλλω is the apocope of
+    # καταβάλλω, which κάββαλε reads (LSJ κάββαλε, Ep. for κατέβαλε; the
+    # AGDT lemmatizes so), where κάββαλλε read καββάλλω; ἐντραγεῖν is the
+    # aorist infinitive of ἐντρώγω (LSJ), which ἐνέτραγον and κἀντραγεῖν
+    # read, where ἐντραγεῖν, ἐντραγών and ἐντραγοῦσαν read the infinitive.
+    "ἐΰσκοπος": "εὔσκοπος", "ἐυστρεφής": "ἐϋστρεφής",
+    "καββάλλω": "καταβάλλω", "ἐντραγεῖν": "ἐντρώγω",
+}
+
+# The late -ιστάω of an -ίστημι (LSJ ἱστάω, a late form of ἵστημι) reads
+# that verb, as the participle step reads it (συνιστῶντος συνίστημι, 1.3.33)
+# and as the treebanks mostly lemmatize it (the AGDT and the Gorman trees:
+# καθίστημι 9 times against καθιστάω 2, συνίστημι 7 against 3, ἐφίστημι 7
+# against none): the rows gave συνιστῶν, καθιστῶν, ἐφιστῶν and συνιστῶντες
+# the -ιστάω, where ἐφιστῶντες and συνιστῶντος read the -ίστημι (#161). Some
+# rows of these -ιστάω are other words misread, which now read the
+# -ίστημι as they read the -ιστάω before (ὕφιστος, mostly ὕψιστος;
+# ἀπιστάων, of ἀπιστέω; διανυστὰ, of διανυστός). These are the
+# -ιστάω of the lookup and of the dictionaries whose -ίστημι a dictionary
+# heads, spelled as the treebanks spell it (διίστημι 45 times, never
+# διΐστημι) and as the participle step gives it. ἀριστάω, to breakfast,
+# κυβιστάω, to tumble, and their compounds are other verbs, and the rows of
+# ἐπιστάω are mostly ἐπίσταμαι misread (ἐπιστᾶσθαι, ἐπίσται).
+REVIEWED_LEMMA_RESPELLINGS.update({
+    stem + "ιστάω": stem + "ίστημι" for stem in (
+        "ἀν", "ἀνθ", "ἀπαν", "ἀποδι", "ἀποκαθ", "ἀποσυν", "ἀφ", "ἀνταν",
+        "ἀντεφ", "ἀντικαθ", "ἀντιμεθ", "ἀντιπαρ", "ἀντιπερι", "ἀντισυν",
+        "δι", "διαν", "διαφ", "ἐγκαθ", "ἐκδι", "ἐξ", "ἐξαν", "ἐπαν", "ἐπιδι",
+        "ἐπικαθ", "ἐπισυν", "ἐφ", "καθ", "κατεξαν", "μεθ", "μεταν", "παρ",
+        "παρυφ", "περι", "προεξαν", "προκαθ", "προσ", "προσαφ", "προσεφ",
+        "προσκαθ", "προσυφ", "προϋφ", "συμμεθ", "συμπαρ", "συν",
+        "συναποκαθ", "συνεξαν", "συνυφ", "ὑπαν", "ὑπεραν", "ὑποκαθ", "ὑφ")})
+# The same verbs spelled with a diaeresis, as the DGE heads διϊστάω and the
+# LBG περιϊστάω and συνδιϊστάω (διϊστῶν, περιιστᾷ, συνδιίσταται).
+REVIEWED_LEMMA_RESPELLINGS.update({
+    "διϊστάω": "διίστημι", "περιϊστάω": "περιίστημι",
+    "συνδιϊστάω": "συνδιίστημι",
+})
+
+# νέω, swim, and its compounds contract ε only with ε and ει (νέομεν,
+# νέουσι), so a form that opens with the stem and the -ου- of a contracted
+# -νοέω is that verb's: παρανοῦμεν παρανοέω, ἐπινοῦσιν ἐπινοέω, as the
+# participle step reads ἐπινούντες and ἐννοῦντος (1.3.33). Expansion rows
+# gave the contracted forms to the -νέω (#161, #162). The rows are read by
+# their keys, accented or not, so a word that only the lookup's
+# accent-blind step matches to such a row reads the verb as it read the
+# -νέω (πρόνουν, the adjective πρόνους, as προνοῦν).
+_CONTRACTED_NOEO_TWINS = {
+    "νέω": "νοέω", "ἀπονέω": "ἀπονοέω", "διανέω": "διανοέω",
+    "ἐννέω": "ἐννοέω", "ἐπινέω": "ἐπινοέω", "κατανέω": "κατανοέω",
+    "μετανέω": "μετανοέω", "παρανέω": "παρανοέω", "περινέω": "περινοέω",
+    "προνέω": "προνοέω", "προσνέω": "προσνοέω", "συννέω": "συννοέω",
+    "ὑπονέω": "ὑπονοέω",
 }
 
 # (initial letters of the form, lowercase and without marks; the lemma a
@@ -168,6 +223,13 @@ REVIEWED_STEM_READINGS = (
     # ἅνπερ is the Doric accusative of ὅσπερ (ἥνπερ), not ἄνπερ, if (with
     # the rough breathing only; _ROUGH_RELATIVES; #162).
     (("ανπερ",), "ἄνπερ", "ὅσπερ"),
+    # The feminine singular ὁλκή, ὁλκῆς, ὁλκῇ, ὁλκήν is the noun ὁλκή,
+    # pull, weight, dose (LSJ), which ὁλκὴ and ὁλκὴν read: μνᾶ ὁλκῇ
+    # Αἰγιναία (Plutarch), τῇ τοῦ ἡλίου ὁλκῇ (Glycas), and the doses of
+    # Dioscorides. A Wiktionary row gave them the adjective ὁλκός, drawing,
+    # whose feminine is rare (#162). The plural (ταῖς ὁλκαῖς νοήσεσι,
+    # Proclus) and the masculine keep ὁλκός.
+    (("ολκή", "ολκῆ"), "ὁλκός", "ὁλκή"),
 )
 
 # The perfect of αἱρέω and its compounds has ᾑρη- (ἐξῄρηται, ἐξῃρημένον,
@@ -241,11 +303,29 @@ def _without_epsilon_subscript(lemma: str) -> str:
 _ROUGH_RELATIVES = frozenset(("ἅ", "αἵ", "οἵ", "ἄνπερ"))
 
 
+_NOEO_TWIN_OF = {noeo: neo for neo, noeo in _CONTRACTED_NOEO_TWINS.items()}
+
+
+def contracted_noeo_reading(form: str, lemma: str) -> bool:
+    """Whether *lemma* is one of the -νοέω above and *form* has the
+    contracted -ου- of its stem: the reading respelled_lemma() gives in
+    place of a row's -νέω (νουσιν, read νέω by its row, reads νοέω), or
+    that a row gives itself (ἐννοῦντος ἐννοέω). The compound step builds
+    no unlisted compound on such a reading: μαρμαίνουσιν is no μαρμαι- +
+    νοέω."""
+    twin = _NOEO_TWIN_OF.get(lemma) if isinstance(lemma, str) else None
+    return (twin is not None and isinstance(form, str)
+            and _letters(form).startswith(_letters(twin)[:-2] + "ου"))
+
+
 def respelled_lemma(form: str, lemma: str) -> str:
     """The reviewed lemma for ``form`` read as ``lemma``: ``lemma`` itself
     unless one of the records above corrects it."""
     if lemma in REVIEWED_LEMMA_RESPELLINGS:
         return REVIEWED_LEMMA_RESPELLINGS[lemma]
+    if (lemma in _CONTRACTED_NOEO_TWINS
+            and _letters(form).startswith(_letters(lemma)[:-2] + "ου")):
+        return _CONTRACTED_NOEO_TWINS[lemma]
     if "\u0345" in lemma and len(_letters(lemma)) > 2:
         # An iota subscript under ε, which no Greek word has, is the crasis
         # ᾀ of κᾀγώ or κᾀπειτα read back onto the word: ἐͅγώ is ἐγώ (#159).

@@ -468,7 +468,7 @@ def test_crasis_table_is_nfc():
 
 
 def test_reviewed_forms_of_1_3_33():
-    assert GRC_REVIEWED_FORMS["κἀνιδρύουσα"] == "ἀνιδρύω"
+    assert GRC_REVIEWED_FORMS["κἀνιδρύουσα"] == "ἐνιδρύω"
     assert GRC_REVIEWED_FORMS["φαρῶσαι"] == "φαρόω"
     assert GRC_REVIEWED_FORMS["ἐννοῦντος"] == "ἐννοέω"
     assert GRC_REVIEWED_FORMS["ἐπινούντες"] == "ἐπινοέω"
@@ -518,8 +518,8 @@ def test_guessing_keeps_the_table_answer():
     assert [model.lemmatize(w) for w in words] == want
     assert [model.lemmatize_verbose(w)[0].lemma for w in words] == want
     # The order matters: the guess of the one-pass call of 1.3.32 differs.
-    for word, want_lemma in [("κᾀπὶ", "ἐπί"), ("τοὔστιν", "εἰμί"),
-                             ("κἄνταῦθα", "ἐνταῦθα")]:
+    # (κᾀπὶ, in the crasis table since 1.3.34, reads ἐπί before any guess.)
+    for word, want_lemma in [("τοὔστιν", "εἰμί"), ("κἄνταῦθα", "ἐνταῦθα")]:
         assert core.Dilemma._one_reading(
             None, model._lemmatize_once, word, guess=True) != want_lemma
 
@@ -609,11 +609,14 @@ def test_answers_that_are_no_words_go_to_the_guess():
     assert model.lemmatize_pos("ἐκδίδωι", "VERB") == "ἐκδίδωμι"
 
 
-# (form, UPOS, the guess of 1.3.32): words nothing answers without guessing
-# (#161), with the answers 1.3.32 gave them with guessing.
+# (form, UPOS, the model's guess): words nothing answers without guessing
+# (#161). ἀάβυκτον, αὐέρα and Στύλλαν, which 1.3.33 listed here with the
+# guesses of 1.3.32, have reviewed answers since 1.3.34. The guess for
+# Νεουάντων, whose nominative is not certain, is the form itself.
 _UNANSWERED = [
-    ("ἀάβυκτον", "ADJ", "ἄβυκτος"), ("αὐέρα", "NOUN", "αὔερος"),
-    ("Στύλλαν", "PROPN", "Στύλλα"),
+    ("Νεουάντων", "PROPN", "Νεουάντων"),
+    ("περιεπλανᾶτο", "VERB", "περιπλανάω"),
+    ("γνωμοδοτοῦντι", "VERB", "γνωμοδοτέω"),
 ]
 
 
