@@ -307,6 +307,15 @@ are in the code (the crasis table and the reviewed rows), as in 1.3.32 and
 - **The forms of ταὐτός keep two heads**, as the treebanks give them:
   `ταὐτό` and `ταὐτός` read `αὐτός`, the other forms `ταὐτός`; tagged
   PRON the POS cells give `αὐτός`.
+- **`κἀν` is still the lemma of a few spellings without the marks of
+  κἂν**, as in 1.3.33, though `κἀν` (καὶ ἐν) is no head: in the form table
+  `καν` (210 tokens), `ΚΑΝ` (21) and `κΑν` (1); in the annotations 12 pairs
+  (185 tokens), among them `καν` NOUN (112), PART (24) and SCONJ (14),
+  `ΚΑΝ` PROPN (26) and garbled spellings such as `κἂΝ` CCONJ, `κἂνδὲ` and
+  `κὰ́ν`. Most places of `καν` are κἂν printed without accents (in
+  unaccented and vernacular texts), the rest ends of words divided at a
+  line end or garbled readings. In 1.3.33 the pairs read `κἀν` for 22,565
+  tokens and `καν` for 6,485.
 - **διίστημι, ἀντιπεριίστημι and ἀποδιίστημι under two spellings:** the lookup
   reads 164 forms of the table (2,425 tokens) as LSJ's `διΐστημι` and 107
   (1,719) as `διίστημι`, 6 (18) as `ἀντιπεριΐστημι` and 15 (96) as
