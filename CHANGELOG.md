@@ -6,6 +6,8 @@ All notable changes to Dilemma are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.34] - 2026-12-01
+
 This release reads a crasis word alike whatever its accent (#161). In 1.3.33
 `κἂν` read `κἀν`, `κἄν` read `ἄν` and `κἆν` read `κἄν`, so a correction
 between the grave and the acute moved corpus tokens from one lemma to
@@ -3974,6 +3976,7 @@ First stable release.
   is replaced by the AGDT original (CC BY-SA), and the NonCommercial GLAUx and
   PTA texts are filtered out. See NOTICE for the full per-source list.
 
+[1.3.34]: https://github.com/open-greek/dilemma/releases/tag/1.3.34
 [1.3.33]: https://github.com/open-greek/dilemma/releases/tag/1.3.33
 [1.3.32]: https://github.com/open-greek/dilemma/releases/tag/1.3.32
 [1.3.31]: https://github.com/open-greek/dilemma/releases/tag/1.3.31
