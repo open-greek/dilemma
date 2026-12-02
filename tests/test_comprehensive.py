@@ -769,10 +769,9 @@ class TestCrasis:
             f"τἀνδρός -> expected ἀνήρ, got {result}"
 
     def test_crasis_kan(self, d_all):
-        """κἄν = καί + ἄν -> ἄν."""
+        """κἄν = καί + ἄν, a word of its own as LSJ heads it -> κἄν."""
         result = d_all.lemmatize("κἄν")
-        assert strip_accents(result.lower()) == strip_accents("ἄν"), \
-            f"κἄν -> expected ἄν, got {result}"
+        assert result == "κἄν", f"κἄν -> expected κἄν, got {result}"
 
     def test_crasis_resolve_function_directly(self):
         """resolve_crasis should return the lemma for known forms."""
@@ -780,7 +779,8 @@ class TestCrasis:
         assert resolve_crasis("κἀγώ") == "ἐγώ"
         assert resolve_crasis("ταὐτός") == "αὐτός"
         assert resolve_crasis("ἅνδρες") == "ἀνήρ"
-        assert resolve_crasis("κἄν") == "ἄν"
+        assert resolve_crasis("κἄν") == "κἄν"
+        assert resolve_crasis("κἂν") == "κἄν"
 
     def test_crasis_resolve_unknown(self):
         """resolve_crasis should return None for unknown forms."""

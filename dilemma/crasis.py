@@ -36,7 +36,14 @@ CRASIS_TABLE = {
     "τὠνόματα": "ὄνομα",
     "τὠυτό": "αὐτός",
     "ταὐτός": "αὐτός",
-    "ταὐτά": "αὐτός",
+    # τὰ αὐτά as ταὐτὰ reads (2,308 places against 569) and as the lookup
+    # reads ταὐτόν, ταὐτῷ and the other cases; the treebanks lemmatize
+    # ταὐτά and ταὐτὰ ταὐτός 14 times, αὐτός 8 (#161). Was αὐτός.
+    "ταὐτά": "ταὐτός",
+    # τὸ αὐτόν, as ταὐτὸν (6,411 places) and ταὐτόν (2,157) read and as the
+    # treebanks lemmatize them (ταὐτός 27 times, αὐτός 6); Ταὐτὸν (46) read
+    # αὐτός (#161).
+    "ταὐτόν": "ταὐτός",
     "θάτερα": "ἕτερος",
 
     # κ- crasis: καί + X -> lemma of X or self if established word
@@ -44,7 +51,6 @@ CRASIS_TABLE = {
     "κἀγαθός": "ἀγαθός",
     "κἀκ": "ἐκ",
     "κἀν": "ἐν",
-    "κἄν": "ἄν",
     "κἀκείνων": "ἐκεῖνος",
     "κἀκεῖθεν": "ἐκεῖθεν",
     "κἀνταῦθα": "ἐνταῦθα",
@@ -64,8 +70,10 @@ CRASIS_TABLE = {
     "ὦνδρες": "ἀνήρ",
     "ὤριστος": "ἄριστος",
 
-    # μέντοι + ἄν
-    "μεντἄν": "ἄν",
+    # μέντοι + ἄν: μέντοι, as μεντἂν reads (52 places against 14) and as
+    # the treebanks lemmatize μεντἂν and μεντἄν (the AGDT and the Gorman
+    # trees, three times; #161). Was ἄν.
+    "μεντἄν": "μέντοι",
 }
 
 # Crasis words read in their places in the corpus (#161, #162). A POS cell
@@ -122,6 +130,28 @@ CRASIS_READ_IN_PLACE = {
     "τἀλλὰ": "ἄλλος",
     "τἆργον": "ἔργον",     # τὸ ἔργον (A. D. Conj. 495), not Ἄργος
     "τἀπίσω": "ὀπίσω",     # τὰ ὀπίσω (Sch. E. Or. 1278), not ἔπισος
+    # τὸ ὀπίσω (LSJ τοὔπισω, crasis for τὸ ὀπίσω) and τὸ ἔμπροσθεν, as
+    # τἀπίσω, τοὔπισθεν and τοὔμπρος read (#161). τοὐπίσω (574 places) and
+    # τοὔμπροσθεν (176) read themselves; τοὔπισω had no answer.
+    "τοὐπίσω": "ὀπίσω",
+    "τοὔπισω": "ὀπίσω",
+    "τοὔμπροσθεν": "ἔμπροσθεν",
+    # τὸ ἐντεῦθεν (LSJ τοὐντεῦθεν, Att. crasis for τὸ ἐντεῦθεν), as
+    # Τοὐντεῦθεν read and as the treebanks lemmatize it (GLAUx and the AGDT,
+    # ἐντεῦθεν 137 times). τοὐντεῦθεν (180 places) read itself.
+    "τοὐντεῦθεν": "ἐντεῦθεν",
+    # καὶ ἐκεῖ, καὶ ἐπ’ and καὶ εἶθ’ with καί's ι under the vowel, as κᾀκεῖνος,
+    # κᾀπὶ and κᾆτα read (#161): ἀλλὰ κᾀκεῖ τὴν πρώτην (Galen, De usu
+    # partium; was ἀικής), ὥς γε κᾀπ’ αὐτῶν (Galen; was ΚΑΠ), κᾀθ’ οὕτω
+    # πρὸς τὴν βασιλεύουσαν (Anna Comnena, five places; was κατά). κᾀγώ
+    # and κᾀπί, which the lookup reads ἐγώ and ἐπί (κᾀπί with the acute
+    # had no answer), are in the table for CRASIS_EVERY_TAG below.
+    "κᾀκεῖ": "ἐκεῖ",
+    "κᾀπ’": "ἐπί",
+    "κᾀπ": "ἐπί",
+    "κᾀθ’": "εἶτα",
+    "κᾀγώ": "ἐγώ",
+    "κᾀπί": "ἐπί",
     "τἄρρητα": "ἄρρητος",  # τί τἄρρητα (Sch. E. Or.), not θάρρος
     "τἀληθὲ": "ἀληθής",    # τἀληθὲ<ς> (Phld. Rh.), not ἀλήθω
     "τἀφ’": "ἀπό",         # τὰ ἀφ’ Ἑλλάδος (euripides.tlg0006-tlg013 540), not ἐπί
@@ -131,7 +161,13 @@ CRASIS_READ_IN_PLACE = {
     # τὸ ἔμπροσθεν: ἐς τοὔμπρος θεν, divided by a space (Aretaeus, two
     # places), and εἰς τοὔμπρος (Photius, Lexicon), not the vernacular ὀμπρός.
     "τοὔμπρος": "ἔμπροσθεν",
-    # The elided and the enclitic τοὔνεκα read as τοὔνεκα reads.
+    # τοὔνεκα, τοὔνεκεν and their elided and enclitic spellings, under
+    # every tag, as the AGDT lemmatizes τοὔνεκα, τοὔνεκά and τοὔνεκ’ (28
+    # times). In 1.3.33 τοὔνεκά ADV, τοὔνεκεν ADP and τοὔνεκέν ADP read
+    # ἕνεκα from POS cells, while τοὔνεκα ADV read τοὔνεκα.
+    "τοὔνεκα": "τοὔνεκα",
+    "τοὔνεκά": "τοὔνεκα",
+    "τοὔνεκεν": "τοὔνεκα",
     "τοὔνεκ": "τοὔνεκα",
     "τοὔνεκ’": "τοὔνεκα",
     "τοὔνεκέν": "τοὔνεκα",
@@ -147,8 +183,139 @@ CRASIS_READ_IN_PLACE = {
     # ταύτην printed with a smooth breathing in all twelve places of the
     # corpus (τὴν σφραγῖδα ταὐτην, Epiph. Ancoratus), not τὴν αὐτήν.
     "ταὐτην": "οὗτος",
+    # Crasis words whose reading depended on the accent alone (#161). The
+    # table is read with a grave as an acute (see _table_entry), so each
+    # entry holds for both accents; the reading is that of the spelling the
+    # corpus has most and of the treebanks.
+    # καὶ ἄν, καὶ ἐάν: a word of its own, as LSJ heads it and as the
+    # treebanks lemmatize κἂν (AGDT κἀν 34 times, ἐάν 5, ἄν 4; Gorman κἀν
+    # and κἄν 13, ἐάν 7). κἂν was κἀν (an AGDT row; LSJ κἀν is καὶ ἐν), κἄν
+    # ἄν. Under a tag the reading holds too (κἂν INTJ was ἄν).
+    "κἄν": "κἄν",
+    # κἄν printed without its coronis: δεῖ ... κᾶν πάνυ (Suda), Κᾶν ἁμαρτωλὸς
+    # ἦς (Chrysostom); LSJ "κἄν (not κᾶν)". Was κάω.
+    "κᾶν": "κἄν",
+    # κἄν with καί's ι under the vowel (κᾂν τῇ χρείᾳ δεύτερον ᾖ, Galen, Ad
+    # Glauconem, 1,051 places; κᾄν γὰρ εὕροι, Clementine Homilies) or with
+    # its breathing or accent misprinted (κἆν προσελθών τις, Libanius; κἅν,
+    # κἇν). Untagged they read κἄν already; under a tag they read ἐν (ADP),
+    # καν (PART), κἀν (CCONJ) or ἄν (INTJ).
+    "κᾂν": "κἄν",
+    "κᾄν": "κἄν",
+    "κᾷν": "κἄν",
+    "κἆν": "κἄν",
+    "κἇν": "κἄν",
+    "κἅν": "κἄν",
+    # καὶ ἐν (LSJ κἀν), as the table above reads it, under a tag too (but
+    # see CRASIS_BY_TAG): κἀν PART read καν, the cell of the unaccented
+    # letters, which is no word.
+    "κἀν": "ἐν",
+    # καὶ ἃ ἄν (S. OC 13), as the VLG and the Perseus lexica head it; LSJ
+    # does not. In the corpus nearly every χἂν and χἄν is κἂν misread (χἂν
+    # νόσος, χἂν συκοφαντία, Chrysostom), but the letters read no other
+    # word. χἂν was εἷς (a Diorisis row), χἄν itself. The one word here that
+    # does not take the reading of its commoner spelling (χἂν): εἷς is no
+    # reading of these letters, and the treebanks lack the word.
+    "χἄν": "χἄν",
+    # τὰ ἀγαθά, τὸ ἀγαθόν, as τἀγαθὰ and τἀγαθὸν read and as the treebanks
+    # lemmatize them (AGDT τἀγαθά, τἀγαθὸν ἀγαθός); were themselves.
+    "τἀγαθά": "ἀγαθός",
+    "τἀγαθόν": "ἀγαθός",
+    # καὶ ἤν, Ionic ἐάν, as κἢν (265 places) and κᾒν read: κἤν τινες αὐτέων
+    # μὴ πολλὰ γινώσκωσιν (Hp. Decent. 18). κἤν was itself.
+    "κἤν": "ἐάν",
+    # τοι ἄν (LSJ τἄν), as τἂν reads and as the AGDT lemmatizes it: γένοιτό
+    # τἄν πόλλ’ (E. fr.). τἄν was itself.
+    "τἄν": "ἄν",
+    # καὶ ἐπί, τὸ ἐπί, as κἀπὶ and τοὐπὶ read: κἀπί τι γνώριμον (Gregoras),
+    # τοὐπί σ’ (E. Hec. 397). Were themselves.
+    "κἀπί": "ἐπί",
+    "τοὐπί": "ἐπί",
+    # τὸ ἐμφανές, τὸ αὐτό (Ionic), τὼ ὀφθαλμώ, as their grave spellings read
+    # (AGDT τοὐμφανὲς ἐμφανής): εἰς τωὐτό (Hp. Epid.), ἐκκαυθήσεται
+    # τὠφθαλμώ (Pl. R. 362a). Were themselves.
+    "τοὐμφανές": "ἐμφανής",
+    "τωὐτό": "αὐτός",
+    "τὠφθαλμώ": "ὀφθαλμός",
+    # τὸ αὐτό, as ταὐτὸ reads (1,851 places) and as the treebanks lemmatize
+    # ταὐτό and ταὐτὸ (AGDT and Gorman, 33 times αὐτός); LSJ ταὐτό "crasis
+    # for τὸ αὐτό". ταὐτό was ταὐτός.
+    "ταὐτό": "αὐτός",
+    # καὶ ἐμοί, as κᾀμοὶ reads: ὤφθη κᾀμοί (Irenaeus). Was κάμνω.
+    "κᾀμοί": "ἐγώ",
+    # καὶ ἐχθές: the coronis stands for the ἐ- of ἐχθές (οὐ γάρ τι νῦν γε
+    # κἀχθές, S. Ant. 456; AGDT ἐχθές). κἀχθὲς was χθές.
+    "κἀχθές": "ἐχθές",
 }
 CRASIS_TABLE.update(CRASIS_READ_IN_PLACE)
+
+# Crasis spellings that read another word under some tags (#161). The
+# unaccented κἀν is LSJ's κἀν, καὶ ἐν, which the tagger tags ADP (κἀν τούτῳ,
+# 4,439 places); tagged as a conjunction, a particle or an adverb it is κἄν
+# with its accent lost: κἀν μὴ ὄντως δίκαιον ᾖ, κἀν γὰρ ὑποθώμεθα (SCONJ,
+# 20 of 22 places), κἀν ἐπ’ ἄπειρον λεπτύνηται, Κἀν δὲ μεταθῇς (CCONJ, 5
+# of 6), κἀν εἰ στάδια ἑκατόν, κἀν γένοιτο (PART, 5 of 5), κἀν ὁρᾷ ἡ ὄψις
+# (ADV, 3 of 4). Under these tags κἀν read ἐν or, as PART, καν. The other
+# four places are καὶ ἐν and read κἄν as well (κἀν τούτῳ and κἀν μυχῷ,
+# SCONJ; κἀν τοῖς ἐφεξῆς, CCONJ; Κἀν τούτῳ, ADV). κᾀν, with καί's ι under
+# the vowel, is καὶ ἐν under every tag it has in the corpus (κᾀν τοῖς
+# ἐφεξῆς, CCONJ; κᾀν τούτῳ, VERB).
+CRASIS_BY_TAG = {
+    "κἀν": (frozenset(("SCONJ", "CCONJ", "PART", "ADV")), "κἄν"),
+}
+
+# Crasis words whose reading no tag changes (#161): καί, μέντοι or the
+# article with ἐγώ, a preposition, a conjunction or an adverb. A POS cell
+# that gives one of them another lemma under some tag reads a mistagged
+# place (κἀπὶ NOUN ἄπιος, κἆτα NOUN ἄτη, κἤν ADP ἐν, κἀγὼ NOUN ἀγός,
+# τοὐπίσω ADJ ἔπισος, τἀκεῖ VERB ἀκέομαι), the word read as two (μεντἂν
+# INTJ ἄν, beside PART μέντοι) or another treebank's head (κἀχθές ADV
+# χθές). The AGDT and the Gorman trees lemmatize so those they have (the
+# AGDT κἀγὼ ἐγώ 35 times, κἀπὶ ἐπί 20, κἀχθές ἐχθές; the Gorman trees
+# κἀγὼ ἐγώ 6, μεντἂν μέντοι); the other lemmas are cells of the other
+# sources (GLAUx κἀπὶ NOUN ἄπιος, κἤν ADP ἐν). τἄν stays out (the AGDT
+# reads one τἂν as τὰ ἐν), and so do ταὐτό and αὑτοῦ, whose tags choose
+# between the treebanks' heads (ταὐτό ADJ ταὐτός, untagged αὐτός; αὑτοῦ
+# PRON ἑαυτοῦ). The table is read as CRASIS_TABLE is, and each entry reads
+# as it does there. It is a list, not a test of the letters: crasis words
+# the lookup reads (κἀμέ) are outside it.
+CRASIS_EVERY_TAG = {
+    "κἀγώ": "ἐγώ",
+    "κἀπί": "ἐπί",
+    "κἤν": "ἐάν",
+    "κᾷτα": "εἶτα",
+    "κᾆτα": "εἶτα",
+    "κἆτα": "εἶτα",
+    "κἀχθές": "ἐχθές",
+    "τοὐπίσω": "ὀπίσω",
+    "τοὔπισω": "ὀπίσω",
+    "μεντἄν": "μέντοι",
+    "τἀκεῖ": "ἐκεῖ",
+    "κᾀγώ": "ἐγώ",
+    "κᾀπί": "ἐπί",
+}
+
+
+def reads_under_every_tag(form: str) -> bool:
+    """Whether *form*, or its lowercase spelling, is a crasis word whose
+    reading no tag changes (CRASIS_EVERY_TAG)."""
+    if not isinstance(form, str) or not form:
+        return False
+    return any(_table_entry(CRASIS_EVERY_TAG, spelling) is not None
+               for spelling in (form, form[:1].lower() + form[1:]))
+
+
+def tagged_crasis(form: str, upos: str) -> str | None:
+    """The reading of *form* (or its lowercase spelling) under the tag
+    *upos* where that tag makes a crasis spelling another word
+    (CRASIS_BY_TAG), or None."""
+    if not isinstance(form, str) or not form:
+        return None
+    for spelling in (form, form[:1].lower() + form[1:]):
+        entry = CRASIS_BY_TAG.get(spelling)
+        if entry is not None:
+            return entry[1] if upos in entry[0] else None
+    return None
 
 # Apostrophe-shaped marks an elided form may end with; the table lists ’.
 _ELISION_MARKS = ("\u2019", "\u02bc", "\u1fbd", "\u1fbf", "'", "\u0384",
@@ -159,9 +326,25 @@ def resolve_crasis(form: str) -> str | None:
     """Resolve a crasis form to the lemma of its main content word.
 
     Returns the lemma if known, or None if the form is not recognized
-    as crasis.
+    as crasis. The table is read with a grave as an acute and, for a
+    capitalized word that opens with a consonant, under its lowercase
+    spelling, so that a crasis word reads alike whatever its accent and
+    case (κἂν, κἄν, Κἂν κἄν; Ταὐτὸν as ταὐτὸν; #161). A capitalized word
+    that opens with a vowel is left to the lookup: at the head of a
+    sentence Οὑκ is mostly Οὐκ misprinted, and Αὑτοῦ the reflexive.
     """
-    return _table_entry(CRASIS_TABLE, form)
+    if not isinstance(form, str):
+        return None
+    lemma = _table_entry(CRASIS_TABLE, form)
+    if (lemma is None and form[:1] != form[:1].lower()
+            and _opens_with_consonant(form)):
+        lemma = _table_entry(CRASIS_TABLE, form[:1].lower() + form[1:])
+    return lemma
+
+
+def _opens_with_consonant(form: str) -> bool:
+    first = unicodedata.normalize("NFD", form[:1])[:1].lower()
+    return bool(first) and first.isalpha() and first not in "αεηιουω"
 
 
 def read_in_place(form: str) -> bool:
@@ -174,12 +357,54 @@ def read_in_place(form: str) -> bool:
 
 
 def _table_entry(table: dict, form: str) -> str | None:
-    if not isinstance(form, str):
+    if not isinstance(form, str) or not form:
         return None
-    lemma = table.get(form)
-    if lemma is None and form[-1:] in _ELISION_MARKS and len(form) > 1:
-        lemma = table.get(form[:-1] + "\u2019")
-    return lemma
+    spellings = [form]
+    if form[-1:] in _ELISION_MARKS and len(form) > 1:
+        spellings.append(form[:-1] + "\u2019")
+    for spelling in spellings:
+        lemma = table.get(spelling)
+        if lemma is None:
+            # A grave is the acute of a word followed by another: the
+            # table holds one spelling for both (κἂν as κἄν, τἀγαθὰ as
+            # τἀγαθά). A spelling in NFC without a grave is its own key.
+            if (_GRAVE_LETTERS.isdisjoint(spelling)
+                    and unicodedata.is_normalized("NFC", spelling)):
+                key = spelling
+            else:
+                key = _grave_as_acute(spelling)
+            lemma = _grave_folded(table).get(key)
+        if lemma is not None:
+            return lemma
+    return None
+
+
+# The characters that are or carry a grave, so that a word without one is
+# not normalized twice on every miss of the table.
+_GRAVE_LETTERS = frozenset(
+    chr(code) for code in range(0x0300, 0x2000)
+    if "\u0300" in unicodedata.normalize("NFD", chr(code)))
+
+
+def _grave_as_acute(form: str) -> str:
+    return unicodedata.normalize(
+        "NFC", unicodedata.normalize("NFD", form).replace("\u0300", "\u0301"))
+
+
+_FOLDED_TABLES: dict = {}
+
+
+def _grave_folded(table: dict) -> dict:
+    """*table* keyed by the spellings with a grave read as an acute. Two
+    entries that differ only so must read alike (tests check it)."""
+    folded = _FOLDED_TABLES.get(id(table))
+    if folded is None or folded[0] is not table or folded[1] != len(table):
+        index = {}
+        for key, lemma in table.items():
+            index.setdefault(_grave_as_acute(key), lemma)
+        folded = (table, len(table), index)
+        _FOLDED_TABLES[id(table)] = folded
+    return folded[2]
 
 
 # ---- Crasis restoration (#161, #162) -----------------------------------------

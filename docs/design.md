@@ -82,6 +82,14 @@ contain errors and do not replace independent lexical evidence.
   being used as a verb stem.
 - **Elision and crasis:** expand abbreviated forms such as `δ’` or recover the
   components of `κἀγώ`. Multiple supported readings can remain ambiguous.
+  The crasis table is read with a grave as an acute and a capital
+  consonant as its lowercase letter, so that `κἂν`, `Κἂν` and `κἄν` read
+  alike, and a crasis read in its places as a word of its own (`κἄν`,
+  `χἄν`) keeps that reading under every tag, as do the crasis words whose
+  reading no tag changes (`κἀγώ` `ἐγώ`, `κἀπί` `ἐπί`; see
+  `crasis.CRASIS_EVERY_TAG`). The unaccented `κἀν` reads
+  `ἐν` (καὶ ἐν), but tagged SCONJ, CCONJ, PART or ADV it is `κἄν` with its
+  accent lost.
 - **Compounds:** try supported prefixes and linking vowels, then look up the
   base. Reconstruction must retain the grammatical reading of that base,
   and the result takes its accented spelling from a dictionary headword.

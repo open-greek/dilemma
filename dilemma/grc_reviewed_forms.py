@@ -3,9 +3,12 @@
 Corrected corpus readings bring in forms that no table reads and that no rule
 of the lemmatizer reaches: Homeric and Ionic endings (ἀίξασκε, εὐπατρίδῃσι,
 ἀνείησι), Doric ones (καθυπερτάταν, ποτέοικε), and verb forms the generated
-paradigms lack (ἀπήχθημεν, Ἐνήργηκε). Each form here was read in its place on
-the printed page (#161), and its lemma is a head of a dictionary or word list
-that Dilemma reads.
+paradigms lack (ἀπήχθημεν, Ἐνήργηκε). Each form here was read in its place, on
+the printed page (#161) or in the corpus text (#162), and its lemma is a head
+of a dictionary or word list that Dilemma reads, or a lemma the lookup gives
+other forms of the word (προϋποδηλόω, ἀάβακτος). A name that no list heads
+takes the nominative its text prints (Ἀριόχος, Ὑσαεῖς) or its case and gender
+require (Στύλλαν, Στύλλα).
 
 The rows answer before the tables, for ``lang="grc"`` and ``lang="all"``.
 None of the forms has a row of its own in any table, Ancient or Modern, so no
@@ -139,8 +142,8 @@ GRC_REVIEWED_FORM_RECORDS: dict[str, dict[str, str]] = {
     # Read in the corpus text (corpus-2026-11-28), where the steps gave
     # another word (#161, #162).
     "κἀνιδρύουσα": {
-        "lemma": "ἀνιδρύω",
-        "reason": "καὶ ἀνιδρύουσα: Diehl's apparatus to I 29, 19 reads καὶ ἀνιδρύουσα P: fuit fort. κἀνιδρύουσα, and his index of crasis lists it.",
+        "lemma": "ἐνιδρύω",
+        "reason": "καὶ ἐνιδρύουσα: Diehl prints ἀνιοῦσα καὶ ἐνιδρύουσα at I 29, 19; his apparatus, καὶ ἀνιδρύουσα P: fuit fort. κἀνιδρύουσα, gives the reading of P and the crasis its source perhaps had, which his index of crasis lists. Was ἀνιδρύω in 1.3.33, which took P's reading for the text.",
         "evidence": "Proclus, In Timaeum I (Diehl), apparatus to p. 29, 19 (corpus proclus.in-platonis-timaeum-commentaria proclus_timaeus_v1_0082.5) and III, index (proclus_timaeus_v3_0526.2) (#161)",
     },
     "φαρῶσαι": {
@@ -178,10 +181,109 @@ GRC_REVIEWED_FORM_RECORDS: dict[str, dict[str, str]] = {
         "reason": "As περιειλημένος (above).",
         "evidence": "As περιειλημένος (#161)",
     },
+    # The held corrections of #161 that 1.3.33 left without an answer, read
+    # in their places in the corpus (corpus-2026-11-30).
+    "αὔελλαι": {
+        "lemma": "ἄελλα",
+        "reason": "Aeolic αὔελλαι, ἄελλαι, as the lookup reads αὔελλα (LSJ αὔελλα, Aeol. for ἄελλα): the Hesychius gloss Αὔελλαι· ἄελλαι, quoted for Alcaeus (printed capitalized).",
+        "evidence": "Lyrica adespota, Bergk, Poetae lyrici Graeci, fr. 125 and 126: archive.org poetaelyricigra11berggoog, scan n196 (#161)",
+    },
+    "αὐέρα": {
+        "lemma": "ἀήρ",
+        "reason": "Accusative of the Aeolic αὐήρ, as the lookup reads αὐήρ (LSJ αὐήρ, Aeol. for ἀήρ): the reading the editor reports in the scholion on Aristophanes, Pax 831, οὐ γὰρ λέγουσιν ἀνέρα (id. αὐέρα).",
+        "evidence": "Didymus (Schmidt): archive.org didymichalcente00schmgoog, scan n276 (#161)",
+    },
+    "προαναφωνήσῃ": {
+        "lemma": "προαναφωνέω",
+        "reason": "Aorist subjunctive of προαναφωνέω, which προαναφωνῆσαι reads: ἵνα ... ἅπαντα προαναφωνήσῃ τὰ μέλλοντα (divided προ-|αναφωνήσῃ).",
+        "evidence": "Chrysostom, In Matthaeum hom.: PG 58, archive.org patrologia-volumes/058, scan n230 (#161)",
+    },
+    "προϋπεδηλώθη": {
+        "lemma": "προϋποδηλόω",
+        "reason": "Aorist passive of προϋποδηλόω, indicate beforehand (προ- and ὑποδηλόω, LSJ), which the lookup gives προϋπεδήλωσε, προϋποδηλοῖ and προϋποδηλώσας: ὅτι δὲ τινες ὑπόπτευσαν ... προϋπεδηλώθη καὶ αὐτό.",
+        "evidence": "Eustathius, In Odysseam 1533: archive.org commentariiadhom01eust, scan n221 (#161)",
+    },
+    "στύλλαν": {
+        "lemma": "Στύλλα",
+        "reason": "Accusative of the feminine name Στύλλα (an accusative in -αν has its nominative in -α): ἔγημε δὲ οὗτος Στύλλαν (printed capitalized).",
+        "evidence": "Scholia in Lycophronem (Scheer II): archive.org lycophronisalexa02lycouoft, scan n374 (#161)",
+    },
+    "ἀριόχον": {
+        "lemma": "Ἀριόχος",
+        "reason": "Accusative of Ἀριόχος, as the same text prints the nominative (ὁ δὲ Ἀριόχος ταῦτ’ ἀπήγγειλε) and the dative (πρόσεισιν Ἀριόχῳ) (printed capitalized). Josephus, whom the excerpt copies, has Ἀριόχης (AJ 10.198-202), a head of the word lists that the treebank POS audit rejects as a target no lexicon heads, so that a tagged call would give the excerpt's forms nothing.",
+        "evidence": "Excerpta de virtutibus et vitiis II.1, from Josephus, AJ 10.197-202: archive.org constporphexcerptahistoricavol2.1devirtutibus, scans n122 and n123 (#161)",
+    },
+    "ἀριόχος": {
+        "lemma": "Ἀριόχος",
+        "reason": "As ἀριόχον (above).",
+        "evidence": "As ἀριόχον (#161)",
+    },
+    "ἀριόχῳ": {
+        "lemma": "Ἀριόχος",
+        "reason": "As ἀριόχον (above).",
+        "evidence": "As ἀριόχον (#161)",
+    },
+    "ὑσαεῖς": {
+        "lemma": "Ὑσαεῖς",
+        "reason": "The head of an entry of Stephanus, a nominative: Ὑσαεῖς, νῆσος μικρὰ καὶ μεγάλη Αἰθιόπων ... οἱ νησιῶται Ὑσαῖται (printed capitalized).",
+        "evidence": "Stephanus of Byzantium, Ethnica (Meineke 1849): archive.org bub_gb_0NIPAAAAQAAJ, scan n664 (#161)",
+    },
+    "ἀραβαιγύπτιοι": {
+        "lemma": "Ἀραβαιγύπτιος",
+        "reason": "Plural of the ethnic Ἀραβαιγύπτιος, which the DGE heads in the plural, Ἀραβαιγύπτιοι; read in the singular as the lookup reads Αἰγύπτιοι and the DGE's plural head Αἰγεσταῖοι (Αἰγύπτιος, Αἰγεσταῖος): τούτῳ δὲ παροικοῦσιν Ἀραβαιγύπτιοι Ἰχθυοφάγοι (printed capitalized).",
+        "evidence": "Geographi Graeci minores I (Müller): archive.org geographigraeci00mueluoft, scan n679 (#161)",
+    },
+    "ἐΰτρεφον": {
+        "lemma": "τρέφω",
+        "reason": "Homer's ἐῢ τρέφον (Il. 14.202, ἐῢ τρέφον ἠδ’ ἀτίταλλον), the adverb and the imperfect of τρέφω, quoted as one word; Eustathius' θέμα εὐτρέφω is no head of a dictionary.",
+        "evidence": "Eustathius, In Iliadem III (on Il. 14.202): archive.org commentariiadhom03eust, scan n222 (#161)",
+    },
+    "ἀάβυκτον": {
+        "lemma": "ἀάβακτος",
+        "reason": "Cyril's spelling of the gloss ἀάβηκτον· μέλαν, ἀβλαβές, which LSJ gives under ἀάβακτοι (ἀβλαβεῖς, Hsch.; cf. ἀάβηκτον ... Et.Gud. (ἀάβυκτον Cyr.)) and the DGE under ἀάβακτος; the lookup reads ἀάβακτοι ἀάβακτος. Listed among the words in ἀα- (ἀάβυκτον, ἀαγής, ἀάλιον, ἀάσχετος, ἄατος) and glossed ἀάβυκτον μέλαν in Ps.-Zonaras.",
+        "evidence": "Scholia in Dionysii Thracis artem grammaticam (Hilgard, Grammatici Graeci I.3), index of words (corpus schol_dionysius_thrax_hilgard_0649.4, printed ἄἄβυκτον); Ps.-Zonaras, Lexicon (corpus zonaras_lexicon_v1_0037.4) (#161)",
+    },
+    "συνιστῶντας": {
+        "lemma": "συνίστημι",
+        "reason": "Accusative plural of the participle συνιστῶν, as συνιστῶντος, συνιστῶντα and συνιστῶντες read (τοὺς συνιστῶντας κανόνας); its monotonic key found the Modern συνιστώ of συνιστώντας.",
+        "evidence": "Prolegomena in artem rhetoricam 41.2; Chrysostom, In II Cor. (corpus pg061_0555.1, δεῖ αὐτοὺς ὡς ἑαυτοὺς συνιστῶντας); Planudes, Scholia in Hermogenem 233.4 (#161)",
+    },
     "ἐπινούντες": {
         "lemma": "ἐπινοέω",
         "reason": "ἐπινοοῦντες, contracted and printed with the accent on -ού-, as ἐννοῦντος is printed: παραμυθίαν τινὰ ... διὰ τῆς τῶν παιδίων προσηγορίας ἐπινούντες; not ἐπινέω, whose participle is ἐπινέοντες.",
         "evidence": "Chrysostom, In principium Actorum hom. (corpus pg051_0148.3); in Expositiones in Psalmos (pg055_0473.1) the printed word stands for ἐπιγνόντες of Rom. 1.32, which this row does not mend (#162)",
+    },
+    # Wrong answers and words without one that #162 lists, read at their
+    # places in the corpus text (corpus-2026-11-30).
+    "καταλειβόμενοι": {
+        "lemma": "καταλείβω",
+        "reason": "Present participle passive of καταλείβω, as καταλειβόμενος and καταλείβεται read: οἱ σταλαγμοὶ καταλειβόμενοι ἀπὸ τῆς ... σπιλάδος (Alciphron); Τὸ δὲ καταλειβόμενοι, on μέλιτος καταλειβομένοιο, Il. 18.109 (Eustathius). 1.3.30 read it through its nominative καταλειβόμενος; since 1.3.31 the participle step takes a nominative's verb only if the POS tables tag it a verb, and they have no row of καταλείβω.",
+        "evidence": "Alciphron, Epistulae 4.13 (corpus alciphron.epistulae); Eustathius, In Iliadem (corpus commentariiadhom04eust_0061.1) (#162)",
+    },
+    "καταλειβομένου": {
+        "lemma": "καταλείβω",
+        "reason": "As καταλειβόμενοι (above): γλυκίων μέλιτος καταλειβομένου (Eustathius on Il. 18.109).",
+        "evidence": "Eustathius, In Iliadem (corpus commentariiadho02eust_0366.1) (#162)",
+    },
+    "κεκάδοντος": {
+        "lemma": "χάζω",
+        "reason": "Genitive of κεκαδών, the reduplicated aorist participle that LSJ gives under χάζω, as the lowercase κεκάδοντος reads; printed capitalized in a list of words of the Etymologicum Gudianum (Ἐμμορα Κεκάδοντος Τήδεα), where the accent check of a capitalized participle left it no answer.",
+        "evidence": "Etymologicum Gudianum (Sturz) (corpus etym_gudianum_sturz_0010.21) (#162)",
+    },
+    "οἷόπερ": {
+        "lemma": "οἷος",
+        "reason": "A -περ form of οἷος printed as one word with the enclitic's accent, read as the lookup reads οἷόσπερ, οἷάπερ and οἷοίπερ: Μέγεθος δὲ ἦν οὐχ οἷόπερ οἱ γραφόμενοι (Diocles in FHG). Was itself.",
+        "evidence": "Diocles of Rhodes, FHG III (Müller) (corpus fhg_vol3_mueller_diocles_rhodius_0634.1); Scholia in Apollonium Rhodium (Schaefer), index (corpus scholia_apollonius_schaefer_0743.34) (#162)",
+    },
+    "ἐπίταδέ": {
+        "lemma": "ἐπίταδε",
+        "reason": "The adverb ἐπίταδε, on this side, with the accent of the enclitic that follows (ἐπίταδέ ἐστιν), as the lookup reads ἐπίταδε: καὶ ταύτῃ ἐπίταδε, ᾗ ἔσχατον, ... ἐπίταδέ ἐστιν (Damascius). 1.3.31 to 1.3.33 gave it no answer.",
+        "evidence": "Damascius, In Parmenidem 986 and 987 (corpus damascius.in-parmenidem) (#162)",
+    },
+    "λείψαντά": {
+        "lemma": "λείπω",
+        "reason": "Aorist participle of λείπω, be without (with the genitive), as λείψας reads: ἄγονον αὐτὸν καὶ λείψαντά ποτε τῆς ἰδίας σοφίας (Athanasius, Contra Arianos 1.19); not λείβω, pour, which the table gives λείψαντα.",
+        "evidence": "Athanasius, Orationes contra Arianos I 19 (corpus pg026_0033.2 and athanasius-theology.oratio-i-contra-arianos 19) (#162)",
     },
 }
 

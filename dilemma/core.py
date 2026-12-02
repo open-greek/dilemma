@@ -52,8 +52,11 @@ from .form_sanitize import is_capitalized, sanitize_form
 from .grc_rejected_lemmas import REJECTED_LEMMAS as _REJECTED_POS_LEMMAS
 from .grc_view_rows import GRC_VIEW_ROWS as _GRC_VIEW_ROWS
 from .grc_reviewed_forms import GRC_REVIEWED_FORMS as _GRC_REVIEWED_FORMS
-from .crasis import crasis_restorations, is_crasis_shaped, read_in_place
+from .crasis import (crasis_restorations, is_crasis_shaped, read_in_place,
+                     reads_under_every_tag, tagged_crasis)
 from .grc_reviewed_respellings import respelled_lemma as _respelled_lemma
+from .grc_reviewed_respellings import (
+    contracted_noeo_reading as _contracted_noeo_reading)
 from .grammatical_lemmas import (
     correct_grammatical_lemma, preferred_reviewed_lemma, reviewed_verb_grammar,
     reviewed_verb_readings,
@@ -384,6 +387,15 @@ def _letter_marks(spelling: str) -> list:
         else:
             units.append((ch.lower(), set()))
     return units
+
+
+def _has_coronis(spelling: str) -> bool:
+    """Whether *spelling* opens with a consonant and has a smooth breathing
+    on a later letter, the coronis of a crasis (κἄν, χἄν, ταὐτός; not
+    αὐτός, whose breathing is the initial diphthong's)."""
+    units = _letter_marks(spelling)
+    return (bool(units) and units[0][0] not in "αεηιουω"
+            and any("̓" in marks for _, marks in units[1:]))
 
 
 def _marked_letters(spelling: str, marks: str) -> tuple:
@@ -4523,9 +4535,13 @@ class Dilemma:
                 continue
 
             # Reconstruct the compound and accent it from a dictionary
-            # headword; an unaccented skeleton is not a citation form.
+            # headword; an unaccented skeleton is not a citation form. A
+            # -νοέω read in place of a row's -νέω is no base for an unlisted
+            # compound (see contracted_noeo_reading).
             compound = self._compound_headword(
-                prefix + base_lemma_s, word, base_lemma if guess else None)
+                prefix + base_lemma_s, word,
+                base_lemma if guess and not _contracted_noeo_reading(
+                    base, base_lemma) else None)
             if compound:
                 return compound
 
@@ -4572,7 +4588,9 @@ class Dilemma:
                 continue
 
             compound = self._compound_headword(
-                prefix + base_lemma_s, word, base_lemma if guess else None)
+                prefix + base_lemma_s, word,
+                base_lemma if guess and not _contracted_noeo_reading(
+                    base, base_lemma) else None)
             if compound and compound not in seen:
                 seen.add(compound)
                 results.append((compound, base_lemma, prefix))
@@ -6797,10 +6815,29 @@ class Dilemma:
         return (lemma in self._fallback_verb_lemmas
                 or strip_accents(lemma.lower()).endswith(("ω", "μαι", "μι")))
 
+    @staticmethod
+    def _crasis_word_of_its_own(word: str, candidate) -> bool:
+        """Whether *candidate* reads *word* as a crasis word of its own: a
+        crasis read in its places (see crasis.read_in_place) whose lemma
+        keeps the coronis (κἂν, κᾶν κἄν; χἂν χἄν), or a crasis word whose
+        reading no tag changes (κἀγὼ ἐγώ, κἀπὶ ἐπί; see
+        crasis.CRASIS_EVERY_TAG). It is that word under every tag, so no
+        POS cell respells or replaces it (κἂν INTJ is not the ἄν of its
+        cell, κᾶν CCONJ not κἀν, κἀπὶ NOUN not ἄπιος; #161)."""
+        if not (isinstance(word, str)
+                and getattr(candidate, "source", "") == "crasis"):
+            return False
+        if reads_under_every_tag(word):
+            return True
+        return bool(read_in_place(word)) and _has_coronis(candidate.lemma)
+
     def _pos_respell_blocked(self, word: str, upos: str, pos_lemma: str,
                              candidate) -> bool:
         """A loose POS entry may not respell a reading of the form's own
-        spelling (ὄρους NOUN keeps ὄρος, not the ὀρός of ὀρους; #105)."""
+        spelling (ὄρους NOUN keeps ὄρος, not the ὀρός of ὀρους; #105), nor a
+        crasis word of its own (see _crasis_word_of_its_own)."""
+        if self._crasis_word_of_its_own(word, candidate):
+            return True
         return (self._candidate_owns_spelling(word, candidate)
                 and self._pos_entry_is_loose(word, upos, pos_lemma))
 
@@ -6841,7 +6878,11 @@ class Dilemma:
             # word's own spelling replaces the reading of a crasis word read
             # in its places; for the other crasis words (οὑκ ADV, mostly οὐκ
             # with a rough breathing, reads οὐ) the monotonic cell still
-            # answers.
+            # answers. A crasis word of its own keeps its reading under every
+            # tag (see _crasis_word_of_its_own).
+            if any(self._crasis_word_of_its_own(word, c)
+                   for c in candidates):
+                return True
             in_place = (isinstance(word, str) and read_in_place(word)
                         and any(getattr(c, "source", "") == "crasis"
                                 for c in candidates))
@@ -7647,7 +7688,9 @@ class Dilemma:
         second accent, tagged NOUN or ADJ, is no verb the late steps read
         from its letters unless it has a participle's or a verb's ending
         (σχήματό NOUN is not σχηματόω, νηπίαχαί ADJ not νηπιάχω; κακῶντόν
-        ADJ keeps κακάω, βδελύττεσθαί NOUN βδελύσσομαι).
+        ADJ keeps κακάω, βδελύττεσθαί NOUN βδελύσσομαι). A crasis spelling
+        that the tag makes another word reads that word (crasis.tagged_crasis:
+        κἀν SCONJ is κἄν with its accent lost, κἀν ADP καὶ ἐν; #161).
         """
         if (self.lang == "el" or not isinstance(word, str) or not word
                 or getattr(self, "_convention_name", None) == "triantafyllidis"
@@ -7655,6 +7698,9 @@ class Dilemma:
             return lemma
         printed = to_standard_elision(to_standard_sigma(
             unicodedata.normalize("NFC", word)))
+        crasis = tagged_crasis(printed, upos)
+        if crasis is not None and not (attested_only and lemma is None):
+            return self._apply_convention(crasis)
         if upos == "NUM":
             letters = _bare_letters(printed).lower()
             if (lemma in _ELIDED_FUNCTION_LEMMAS and len(letters) >= 2
