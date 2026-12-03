@@ -611,10 +611,9 @@ def test_answers_that_are_no_words_go_to_the_guess():
 
 # (form, UPOS, the model's guess): words nothing answers without guessing
 # (#161). ἀάβυκτον, αὐέρα and Στύλλαν, which 1.3.33 listed here with the
-# guesses of 1.3.32, have reviewed answers since 1.3.34. The guess for
-# Νεουάντων, whose nominative is not certain, is the form itself.
+# guesses of 1.3.32, have reviewed answers since 1.3.34, and Νεουάντων since
+# 1.3.35.
 _UNANSWERED = [
-    ("Νεουάντων", "PROPN", "Νεουάντων"),
     ("περιεπλανᾶτο", "VERB", "περιπλανάω"),
     ("γνωμοδοτοῦντι", "VERB", "γνωμοδοτέω"),
 ]

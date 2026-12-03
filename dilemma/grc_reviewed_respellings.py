@@ -228,8 +228,58 @@ REVIEWED_STEM_READINGS = (
     # Αἰγιναία (Plutarch), τῇ τοῦ ἡλίου ὁλκῇ (Glycas), and the doses of
     # Dioscorides. A Wiktionary row gave them the adjective ὁλκός, drawing,
     # whose feminine is rare (#162). The plural (ταῖς ὁλκαῖς νοήσεσι,
-    # Proclus) and the masculine keep ὁλκός.
-    (("ολκή", "ολκῆ"), "ὁλκός", "ὁλκή"),
+    # Proclus) and the masculine keep ὁλκός. Only the four forms read so,
+    # whole and with their accents (1.3.34 read every word that opens with
+    # ὁλκή- or ὁλκῆ-): ὀλκὴς, with the accent on its last syllable, is no
+    # form of ὁλκή. In three of its four places it is ὁλκός, the trail,
+    # misread: τοῦ θηρίου ὀλκὴς ... συνασπαρμένος (Gregory of Nyssa), with
+    # the masculine beside it, and Gregory of Nazianzus' μάταιος ὀλκὴς
+    # ἡμερῶν and ὀλκὴς ἀπίστος; the fourth is ὁλκῆς (δραχμὴν ὀλκὴς,
+    # Basil). So it reads ὁλκός again (#161), also where a POS cell gives
+    # it ὁλκή (NOUN) or ὁλκεύς (ADJ).
+    (("ολκή$", "ολκῆς$", "ολκῆ$", "ολκήν$"), "ὁλκός", "ὁλκή"),
+    (("ολκής$",), "ὁλκή", "ὁλκός"),
+    (("ολκής$",), "ὁλκεύς", "ὁλκός"),
+    # Words that a row reads as a verb form but that no place uses so
+    # (#161): κεδρῶν, a participle of κεδρόω, is κέδρων of κέδρος misaccented
+    # in Eustathius (τοὺς βασιλέων οἴκους ἐκ κεδρῶν ποιοῦσι); in Theodoret
+    # (ἐν τῷ χειμάρρῳ κεδρῶν) it is the brook Κεδρών printed in lowercase,
+    # which the capitalized Κεδρῶν, keeping its own row, reads as the name. ἀθανατοῖς, of ἀθανατόω, is ἀθανάτοις misaccented
+    # in both places (τοῖς ἀθανατοῖς διδόμενον, Etymologicum Gudianum; παρὰ
+    # δὲ ἀθανατοῖς, Eustathius).
+    (("κεδρῶν$",), "κεδρόω", "κέδρος"),
+    (("αθανατοῖς$",), "ἀθανατόω", "ἀθάνατος"),
+    # Rows that #162 lists as wrong in the corpus: λείψαντα, which a row
+    # reads as the aorist of λείβω, pour, is λείπω in 27 of its 30 places
+    # (with λεῖψαντα, which the lookup reads through it): in Diophantus,
+    # λείψαντα τὸν γον ποιεῖν □ον (24 places), λείψαντα τὴν τάξιν (Lucian
+    # and its scholion), μήτε λείψαντα μήτε πλεονάσαντα (Philoponus), as
+    # λείψαντά reads (1.3.34). The other three are λείψανα misprinted or a
+    # variant of it (τὰ λείψαντα τούτων, Cedrenus; Philostratus; Photius'
+    # apparatus), never λείβω. The capitalized Μέλαινά, which its own row
+    # reads as the name Μελαίνα, is μέλας in its four places, as μέλαινά
+    # reads: Μέλαινά εἰμι καὶ καλή (Song of Songs 1.5, Origen, Psellus),
+    # Μέλαινά τ’ Ἐρινύς (scholia on Aeschylus).
+    (("λείψαντα$",), "λείβω", "λείπω"),
+    (("μέλαινά$",), "Μελαίνα", "μέλας"),
+    # ἐμβάτη, a head that only a Wiktionary list has, read three words
+    # (#161): ἐμβάτης, the tragic boot, which LSJ, the DGE, the VLG and
+    # the LBG head (καὶ τοὺς ἐμβάτας ἀποτίθεσθαι, Aristides; ἐμβάδες μὲν
+    # γὰρ τὰ κωμικὰ ὑποδήματα, ἐμβάται δὲ τὰ τραγικά, Ammonius; ἐπ’ ἐμβάτου
+    # ὑψηλοῦ, Lucian; καταβὰς ἀπὸ τῶν ἐμβατῶν, Lucian), the adjective
+    # ἐμβατός, accessible (πάντα φιλοχρύσοις ἔμβατα, the Anthology;
+    # θάλασσαν ἐμβατὴν, Libanius; σκάφη ἐμβατή, Hesychius), and ἐμβάς, the
+    # participle of ἐμβαίνω, which ἐμβὰς reads (εἰς πλοῖον ἐμβάς). In
+    # order: the forms with the accent on -βά- (Ἐμβάτα, the grammarians'
+    # ἐμβάται misprinted, has the bare letters of ἔμβατα) and the accented
+    # ἐμβατῶν and ἐνβάτης as ἐμβάτης, the commonest of the three; the
+    # adjective's ἔμβατα and ἐμβατή(ν); the participle. A key without
+    # accents (εμβατου, εμβατην), which a word reaches when no accented
+    # spelling of it is a row, is left to the word as written: its bare
+    # letters cannot tell ἐμβατοῦ or ἐμβατήν from ἐμβάτου or ἐμβάτην.
+    (("εμβάτ", "εμβατῶν$", "εμβατών$", "ενβάτ"), "ἐμβάτη", "ἐμβάτης"),
+    (("εμβατα$", "εμβατή$", "εμβατήν$"), "ἐμβάτη", "ἐμβατός"),
+    (("εμβάς$",), "ἐμβάτη", "ἐμβαίνω"),
 )
 
 # The perfect of αἱρέω and its compounds has ᾑρη- (ἐξῄρηται, ἐξῃρημένον,
@@ -270,10 +320,14 @@ def _accented_letters(form: str) -> str:
 def _stem_reads(form: str, letters: str, initials: tuple) -> bool:
     """Whether *form* opens with one of a stem reading's *initials*: its
     bare letters, or the letters with their accents for an initial written
-    with one (προυποστάσ), or the whole word for one ending in $ (ευοι$)."""
+    with one (προυποστάσ), or the whole word for one ending in $, by its
+    bare letters (ευοι$) or with its accents for one written with them
+    (ολκῆς$)."""
     for initial in initials:
         if initial.endswith("$"):
-            if letters == initial[:-1]:
+            whole = initial[:-1]
+            if (letters if whole == _letters(whole)
+                    else _accented_letters(form)) == whole:
                 return True
         elif initial != _letters(initial):
             if _accented_letters(form).startswith(initial):

@@ -51,7 +51,8 @@ def test_folded_spellings_agree(table):
     ("ταὐτά", "ταὐτός"), ("ταὐτὰ", "ταὐτός"), ("ταὐτόν", "ταὐτός"),
     ("ταὐτὸν", "ταὐτός"), ("Ταὐτὸν", "ταὐτός"),
     ("κᾀμοί", "ἐγώ"), ("κᾀμοὶ", "ἐγώ"), ("κἀχθές", "ἐχθές"),
-    ("κἀκεί", "ἐκεῖ"), ("κἀκεὶ", "ἐκεῖ"),
+    # κἀκεί with an acute is the first half of a divided κἀκείνους (1.3.35).
+    ("κἀκεί", "ἐκεῖνος"), ("κἀκεὶ", "ἐκεῖ"),
     ("μεντἄν", "μέντοι"), ("μεντἂν", "μέντοι"),
     # Wrong answers of 1.3.33 (#161).
     ("κᾀκεῖ", "ἐκεῖ"), ("κᾀπ’", "ἐπί"), ("κᾀπ", "ἐπί"), ("κᾀθ᾿", "εἶτα"),
@@ -272,9 +273,10 @@ _UNTAGGED = [
     # συνδιϊστάω).
     ("διϊστῶν", "διίστημι"), ("περιιστᾷ", "περιίστημι"),
     ("συνδιίσταται", "συνδιίστημι"),
-    # Left without an answer: its nominative is not certain (see the
-    # changelog).
-    ("Νεουάντων", None),
+    # Νοουάνται, as Ptolemy, whom Marcian follows, names the people
+    # (1.3.35; 1.3.34 left it without an answer). The nominative of
+    # Marcian's own spelling is not attested.
+    ("Νεουάντων", "Νοουάνται"),
 ]
 
 
