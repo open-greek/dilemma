@@ -115,6 +115,20 @@ CRASIS_READ_IN_PLACE = {
     "κᾀκτὸς": "ἐκτός",
     "κᾀκτός": "ἐκτός",
     "κἀκεὶ": "ἐκεῖ",       # κἀκεῖ with a grave: κἀκεὶ θεοὶ τὸν γάμον (Apollod.), not κέω
+    # κἀκεῖ printed without its coronis, or with the coronis as an accent,
+    # which the reduplication step read as κέω (κα-κει, as κε-κει): Ὧδε
+    # κάκει περιφερομένους (Athanasius), Κάκει εὗρον ὁ ἑκατονταρχος
+    # (Chrysostom), ἦλθον κακεῖ σαλεύοντες (Theophylact), κάκεῖ καταδραθεῖν
+    # (Eustathius), ὧδε κἄκει (Hippiatrica), and the unaccented κακει μεν
+    # (scholia on Aphthonius). Of the 221 places of κάκει, 9 are κἀκεῖ- of
+    # κἀκεῖνος divided at a line end, read so as κἀκεῖ is (#161).
+    "κάκει": "ἐκεῖ",
+    "κακεῖ": "ἐκεῖ",
+    "κακεί": "ἐκεῖ",
+    "κάκεῖ": "ἐκεῖ",
+    "κάκεί": "ἐκεῖ",
+    "κἄκει": "ἐκεῖ",
+    "κακει": "ἐκεῖ",
     "καὐτῶν": "αὐτός",     # καὶ αὐτῶν (Proclus, In Rem publicam; Cedrenus), not καυτός, burnt
     "Καὐτῶν": "αὐτός",
     # ἀλλά after a stray Κ of the Patrologia text, as it prints Κἐκείνου:
@@ -249,6 +263,17 @@ CRASIS_READ_IN_PLACE = {
 }
 CRASIS_TABLE.update(CRASIS_READ_IN_PLACE)
 
+# The first halves of words divided at a line end that a crasis entry of
+# the table would read as another word, read by their exact spelling (no
+# grave is read as an acute; a capital consonant as its lowercase letter).
+# κἀκεί, with the acute of κἀκείνους, κἀκείνων, κἀκείνην on its last
+# syllable, is such a half in all six places of the corpus (σέ τε κἀκεί νην,
+# Glycas; κἀκεί- νους, Libanius), not the adverb κἀκεῖ, which no spelling
+# writes with an acute there; κἀκεὶ, with a grave, keeps ἐκεῖ (#161).
+CRASIS_FIRST_HALVES = {
+    "κἀκεί": "ἐκεῖνος",
+}
+
 # Crasis spellings that read another word under some tags (#161). The
 # unaccented κἀν is LSJ's κἀν, καὶ ἐν, which the tagger tags ADP (κἀν τούτῳ,
 # 4,439 places); tagged as a conjunction, a particle or an adverb it is κἄν
@@ -317,6 +342,65 @@ def tagged_crasis(form: str, upos: str) -> str | None:
             return entry[1] if upos in entry[0] else None
     return None
 
+# καὶ ἐν before a dative (#161). A call
+# for one word reads κἂν, κᾶν, κἆν and the other accented spellings as κἄν
+# under every tag, and the unaccented κἀν as κἄν under SCONJ, CCONJ, PART
+# and ADV (CRASIS_BY_TAG), as most of their places are; with the word that
+# follows, a caller can tell the places that are καὶ ἐν. The accented
+# spellings tagged ADP and the unaccented κἀν and κᾀν under any tag are
+# καὶ ἐν before the dative of the article or of a demonstrative (οὗτος,
+# ἐκεῖνος, ὅδε, the duals among them): κἀν τοῖς ἐφεξῆς (Galen, CCONJ),
+# Κἀν τούτῳ δὴ μάλιστα θαυμάσαι (Cyril, ADV), κἃν τούτῳ (Cyril, ADP), κᾶν
+# τῷ τέλει τῆς περὶ ψυχῆς (Psellus, ADP). In the corpus annotations
+# (corpus-2026-12-03) the rule changes five of the tokens whose lemma
+# Dilemma gave, four rightly; the fifth is κἂν with an optative, κἃν τῷ
+# Βελλεροφόντῃ σωφροσύνης ἀμφισβητήσαιμι (Suda, ADP). Of the lemmas from
+# GLAUx it changes one gold token, κἀν τούτῳ SCONJ (Thucydides 1.81.5),
+# lemmatized ἐάν. Before another word the tag alone decides (κἆν δέοντι,
+# καὶ ἐν δέοντι, Suda, stays κἄν).
+_KAI_EN_DATIVES = frozenset(unicodedata.normalize("NFC", word) for word in (
+    "τῷ", "τῇ", "τοῖς", "ταῖς", "τοῖσι", "τοῖσιν", "τῇσι", "τῇσιν",
+    "ταῖσι", "ταῖσιν", "τῶι", "τῆι",
+    "τούτῳ", "ταύτῃ", "τούτοις", "ταύταις", "τούτοισι", "τούτοισιν",
+    "τούτωι", "ταύτηι",
+    "ἐκείνῳ", "ἐκείνῃ", "ἐκείνοις", "ἐκείναις", "ἐκείνοισι", "ἐκείνοισιν",
+    "ἐκείνωι", "ἐκείνηι",
+    "τῷδε", "τῇδε", "τοῖσδε", "ταῖσδε", "τοῖσδεσι", "τοῖσδεσσι", "τοισίδε",
+    "τῶιδε", "τῆιδε",
+    "τοῖν", "ταῖν", "τοῖνδε", "ταῖνδε", "τούτοιν", "ταύταιν", "ἐκείνοιν",
+    "ἐκείναιν",
+))
+_KAI_EN_UNACCENTED = frozenset(unicodedata.normalize("NFC", word)
+                               for word in ("κἀν", "κᾀν"))
+_KAN_ACCENTED = frozenset(unicodedata.normalize("NFC", word) for word in (
+    "κἄν", "κἂν", "κᾶν", "κᾂν", "κᾄν", "κᾷν", "κἆν", "κἇν", "κἅν", "κἃν"))
+
+
+def crasis_in_context(form: str, upos: str | None,
+                      next_word: str | None) -> str | None:
+    """The reading of a κἄν-shaped crasis word that the word after it
+    decides, or None where the call for the word alone stands.
+
+    *form* is the crasis word as printed, *upos* its tag (or None) and
+    *next_word* the token that follows it. The unaccented κἀν (κᾀν) under
+    any tag, and an accented κἄν spelling tagged ADP, read ἐν, καὶ ἐν,
+    before the dative of the article or of a demonstrative (see above).
+    """
+    if not isinstance(form, str) or not form or not isinstance(next_word, str):
+        return None
+    form = unicodedata.normalize("NFC", form)
+    form = form[:1].lower() + form[1:]
+    following = unicodedata.normalize("NFC", next_word.strip())
+    following = following[:1].lower() + following[1:]
+    if following not in _KAI_EN_DATIVES:
+        return None
+    if form in _KAI_EN_UNACCENTED:
+        return "ἐν"
+    if upos == "ADP" and form in _KAN_ACCENTED:
+        return "ἐν"
+    return None
+
+
 # Apostrophe-shaped marks an elided form may end with; the table lists ’.
 _ELISION_MARKS = ("\u2019", "\u02bc", "\u1fbd", "\u1fbf", "'", "\u0384",
                   "\u00b4")
@@ -335,10 +419,26 @@ def resolve_crasis(form: str) -> str | None:
     """
     if not isinstance(form, str):
         return None
+    half = _first_half(form)
+    if half is not None:
+        return half
     lemma = _table_entry(CRASIS_TABLE, form)
     if (lemma is None and form[:1] != form[:1].lower()
             and _opens_with_consonant(form)):
         lemma = _table_entry(CRASIS_TABLE, form[:1].lower() + form[1:])
+    return lemma
+
+
+def _first_half(form: str) -> str | None:
+    """The reading of *form*, or of its lowercase spelling for a capital
+    consonant, in CRASIS_FIRST_HALVES (exact spellings only)."""
+    if not form:
+        return None
+    form = unicodedata.normalize("NFC", form)
+    lemma = CRASIS_FIRST_HALVES.get(form)
+    if (lemma is None and form[:1] != form[:1].lower()
+            and _opens_with_consonant(form)):
+        lemma = CRASIS_FIRST_HALVES.get(form[:1].lower() + form[1:])
     return lemma
 
 
@@ -349,9 +449,12 @@ def _opens_with_consonant(form: str) -> bool:
 
 def read_in_place(form: str) -> bool:
     """Whether *form*, or its lowercase spelling, is one of the crasis words
-    read in their places in the corpus (CRASIS_READ_IN_PLACE)."""
+    read in their places in the corpus (CRASIS_READ_IN_PLACE) or one of the
+    first halves of divided words (CRASIS_FIRST_HALVES)."""
     if not isinstance(form, str):
         return False
+    if _first_half(form) is not None:
+        return True
     return any(_table_entry(CRASIS_READ_IN_PLACE, spelling) is not None
                for spelling in (form, form[:1].lower() + form[1:]))
 

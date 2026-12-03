@@ -1525,10 +1525,10 @@ def _is_elided_junk_value(lemma: str) -> bool:
 
 
 def _is_explicit_numeral(word: str) -> bool:
-    """True iff ``word`` is structurally an explicitly marked Greek numeral.
+    """True if the nonlexical classifier recognizes a Greek numeral.
 
-    This includes lower-keraia thousands forms (͵α) that do not end in a mark
-    but still must be claimed before elision expansion can invent a word.
+    This includes lower-keraia thousands forms (͵α) and unmarked numeral
+    sequences containing koppa or sampi.
     """
     return _classify_nonlexical(word) == _NONLEXICAL_NUMERAL
 

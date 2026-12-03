@@ -146,14 +146,18 @@ def _is_greek_numeral(token: str) -> bool:
     strictly descending place-value tiers. The leading letter after a thousands
     mark is promoted a tier so a thousands+hundreds form parses.
 
-    An explicit numeral marker is required. A single-letter numeral is accepted
-    only with an unambiguous keraia/prime or thousands mark, never with a bare
-    apostrophe, so an elided monosyllable is not taken for a numeral.
+    An explicit numeral marker is required, or a numeral sign that no word
+    spells (koppa or sampi, see _NUMERAL_SIGNS) in a token with no mark. A
+    single-letter numeral is accepted only with an unambiguous keraia/prime
+    or thousands mark, never with a bare apostrophe, so an elided
+    monosyllable is not taken for a numeral.
     """
     t = token
     thousands = False
     hard_mark = False   # keraia/prime or thousands mark (single-letter OK)
     soft_mark = False   # bare apostrophe (needs >=2 letters)
+    if _NUMERAL_SIGNS.intersection(t) and _is_bare_numeral(t):
+        return True
     while t and t[0] in _THOUSANDS_MARKS:
         thousands = True
         hard_mark = True
@@ -184,6 +188,28 @@ def _is_greek_numeral(token: str) -> bool:
         tiers.append(tier)
     if len(t) < 2 and not hard_mark:
         return False  # single letter + bare apostrophe is not claimed
+    return all(tiers[i] > tiers[i + 1] for i in range(len(tiers) - 1))
+
+
+# The numeral koppa (90) and sampi (900), signs that no word spells (the
+# archaic letters are other characters: ϙ U+03D9, ͳ U+0373). A token with
+# one of them, of numeral letters in descending place values and with no
+# mark at all, is a numeral that lost its keraia: υϟ (490) and υϟθ (499)
+# in Heron's tables (#161), as δρϟ and φϟγ, which no vowel has, are read.
+_NUMERAL_SIGNS = frozenset("ϟϞϡϠ")
+
+
+def _is_bare_numeral(t: str) -> bool:
+    """True iff *t* (no marks) is a numeral spelled with a numeral sign:
+    letters only, no combining mark, strictly descending tiers."""
+    if len(t) < 2 or any(unicodedata.category(c)[0] != "L" for c in t):
+        return False
+    if any(unicodedata.category(c) == "Mn"
+           for c in unicodedata.normalize("NFD", t)):
+        return False
+    tiers = [_NUM_TIER.get(ch.lower()) for ch in t]
+    if None in tiers:
+        return False
     return all(tiers[i] > tiers[i + 1] for i in range(len(tiers) - 1))
 
 
