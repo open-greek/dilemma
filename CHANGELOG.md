@@ -56,6 +56,8 @@ new readings are in the code. Measurements compare it with 1.3.34.
     untagged and under ADJ). `ἐμβάθη` VERB, a garbled word of Eustathius,
     now reads `ἐμβάτης` through the heavy Byzantine respelling (θ for τ):
     it had no answer, because the treebank POS audit rejected `ἐμβάτη`.
+    `ἐμβαθὼν` VERB in Elias of Crete also reads `ἐμβάτης` through the
+    same respelling, though its context gives no boot reading.
     `Ἐμβάϲ` PROPN, the Suda's entry for the shoe, reads `ἐμβαίνω`, and
     `Ἐμβάτιν` PROPN, ἐμβάντι misread (Chrysostom quoting Matthew 8.23),
     `ἐμβάτης`; both read `ἐμβάτη` before. `Ἐμβάς` PROPN, Chrysostom's
