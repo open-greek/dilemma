@@ -6,6 +6,8 @@ All notable changes to Dilemma are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.35] - 2026-12-02
+
 This release fixes answers of 1.3.34 found wrong or doubtful in the corpus
 (#161, #162) and answers the forms of corrected corpus readings that 1.3.34
 left without one: `Νεουάντων` and the forms of the corrections of Cyrillic
@@ -4295,6 +4297,7 @@ First stable release.
   is replaced by the AGDT original (CC BY-SA), and the NonCommercial GLAUx and
   PTA texts are filtered out. See NOTICE for the full per-source list.
 
+[1.3.35]: https://github.com/open-greek/dilemma/releases/tag/1.3.35
 [1.3.34]: https://github.com/open-greek/dilemma/releases/tag/1.3.34
 [1.3.33]: https://github.com/open-greek/dilemma/releases/tag/1.3.33
 [1.3.32]: https://github.com/open-greek/dilemma/releases/tag/1.3.32
