@@ -47,6 +47,7 @@ from .nonlexical import is_lexical as _is_lexical
 from .nonlexical import NONLEXICAL_POS as _NONLEXICAL_POS
 from .nonlexical import NUMERAL as _NONLEXICAL_NUMERAL
 from .nonlexical import _NUM_TIER as _NUMERAL_PLACE
+from .citation import foreign_character as _foreign_character
 from .citation import malformed_tonal_reason as _malformed_tonal_reason
 from .form_sanitize import is_capitalized, sanitize_form
 from .grc_rejected_lemmas import REJECTED_LEMMAS as _REJECTED_POS_LEMMAS
@@ -1437,6 +1438,21 @@ def _with_initial_breathing(lemma: str, mark: str) -> str | None:
 _TONAL_ACCENT_MARKS = frozenset({0x0301, 0x0300, 0x0342})
 
 
+def _accented_psili_vowel(word: str) -> bool:
+    """Whether *word* ends in a vowel with a smooth breathing and an accent
+    after it (Δἴ): the apostrophe of an elided word printed as a breathing
+    on a vowel that keeps its accent."""
+    nfd = unicodedata.normalize("NFD", word)
+    end = len(nfd)
+    while end and unicodedata.combining(nfd[end - 1]):
+        end -= 1
+    marks = nfd[end:]
+    return (end > 1 and nfd[end - 1] in _GREEK_VOWEL_BASES
+            and "\u0313" in marks
+            and any(mark in marks[marks.index("\u0313") + 1:]
+                    for mark in "\u0301\u0342"))
+
+
 def _strip_elision(word: str) -> str | None:
     """Strip trailing elision mark from an elided word form.
 
@@ -2559,6 +2575,14 @@ class Dilemma:
             return _CitationLemmaCheck(
                 None, "overline", normalized_from=original)
 
+        modern = (self.lang == "el" or lang == "el"
+                  or self._convention_name == "triantafyllidis")
+        if _foreign_character(checked, modern=modern) is not None:
+            # A digit, bracket, slash or letter of another script in a
+            # Greek lemma: no lexicon can look it up (#164).
+            return _CitationLemmaCheck(
+                None, "non_greek_character", normalized_from=original)
+
         tonal_reason = _malformed_tonal_reason(checked)
         if tonal_reason:
             return _CitationLemmaCheck(
@@ -3490,6 +3514,13 @@ class Dilemma:
             return None
         spelling = to_standard_elision(printed)
         stem = _strip_elision(spelling)
+        if stem is not None and _accented_psili_vowel(spelling):
+            # Δἴ is the elided Δί’ of νὴ Δί’ and μὰ Δί’ with its apostrophe
+            # printed as a smooth breathing on the accented ι. An elided
+            # preposition or particle keeps no accent on the vowel before
+            # the mark (δι’, παρ’), so the word is not one of them, and it
+            # reads as Δί’ does under any tag (Ζεύς, not διά).
+            return None
         letters = _bare_letters(stem if stem is not None else spelling).lower()
         if stem is None and spelling != printed and len(spelling) < len(printed):
             # A stray mark dropped after a whole word (παρὰ´, δὲ´): the

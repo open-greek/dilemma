@@ -393,6 +393,23 @@ GRC_REVIEWED_FORM_RECORDS: dict[str, dict[str, str]] = {
         "reason": "The end of Θετταλοῖς in both places, which its letters reach only through the heavy Byzantine respelling (θαλέω): divided at a line end (πολυπραγμόνει τοὺς ἐν Θετ- ταλοῖς δυστυχοῦντας, Libanius) and the surviving end of the word in a damaged manuscript (καὶ Φίλιππος ταλοῖς δεκαδάρχην κατέστησεν, ὡς Δημοσθένης, the Lexicon Sabbaiticum, of Philip and the Thessalians). Θετταλοῖς reads Θεσσαλός.",
         "evidence": "Libanius, Declamatio 18.12; Lexicon Sabbaiticum (corpus lexicon_sabbaiticum_papadopulos_0016.6) (#161)",
     },
+    # ἄξιος printed with its accent on the wrong syllable, or with none,
+    # which the accent-blind steps read as the river Ἀξιός (corpus-2026-12-04).
+    "ἀξίος": {
+        "lemma": "ἄξιος",
+        "reason": "ἄξιος printed with the accent on -ί- at every place read: ὅταν μεγάλων ἀξίος ὦν, ὁ γὰρ μικρῶν ἀξίος ὤν (Andronicus), καίτοι ἀξίος ἦν αὐτοῖς ὁ Πλάτων. The river Ἀξιός is a name, which its own rows read capitalized (Ἀξιοῦ, Ἀξιῷ); the steps that drop the accents reached it.",
+        "evidence": "Andronicus Rhodius, De passionibus (Mullach, FPG III), and the rest of the 310 places of corpus-2026-12-04 (#162)",
+    },
+    "ἀξιος": {
+        "lemma": "ἄξιος",
+        "reason": "ἄξιος printed without its accent: Ὁ μὲν γὰρ μικρόψυχος, ἀξιος ὢν ἀγαθῶν; σιωπῶν μὲν οὗτος οὐδενὸς ἀξιος; δίκης ἀξιος εἶ. The monotonic step read it as the river Ἀξιός.",
+        "evidence": "Andronicus Rhodius, De passionibus (Mullach, FPG III); Anonymi in artem rhetoricam (Walz); the 160 places of corpus-2026-12-04 (#162)",
+    },
+    "ἀξίός": {
+        "lemma": "ἄξιος",
+        "reason": "ἄξιός before an enclitic (ἄξιός ἐστι) printed with its first accent on -ί-: θεραπείας ἀξίός ἐστι, τί παθεῖν ἀξίός ἐστιν ὁ πλησίον; οὐδὲ ζῆν ἔτ’ ἀξίός εἰμι, where the other witness of the text prints ἄξιός.",
+        "evidence": "Chrysostom, De Christi divinitate (corpus pg048_0285.5); Excerpta de virtutibus; Cassius Dio (#162)",
+    },
 }
 
 GRC_REVIEWED_FORMS: dict[str, str] = {
