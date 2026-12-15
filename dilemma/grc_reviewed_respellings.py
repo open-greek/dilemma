@@ -56,6 +56,29 @@ REVIEWED_LEMMA_RESPELLINGS = {
     # read, where ἐντραγεῖν, ἐντραγών and ἐντραγοῦσαν read the infinitive.
     "ἐΰσκοπος": "εὔσκοπος", "ἐυστρεφής": "ἐϋστρεφής",
     "καββάλλω": "καταβάλλω", "ἐντραγεῖν": "ἐντρώγω",
+    # Lemmas of the lookup that are no word (#164). ἔπεiθ and ἕστiν have a
+    # Latin i: ἔπειθ is ἔπειθ’, the elided ἔπειτα before a rough breathing,
+    # whose mark the tokenizer left apart (ἔπειθ’ ὁ μὲν Ἰξίων, ἔπειθ’ ὅσοι
+    # παρῆσαν), as ἔπειθ’ ADV reads; ἕστιν, Ἕστιν and ἓστιν are ἔστιν
+    # printed with a rough breathing (οὐκ ἕστιν, ἕστιν οὖν εἰπεῖν), as
+    # ἕστιν VERB reads.
+    "ἔπεiθ": "ἔπειτα", "ἕστiν": "εἰμί",
+    # Zeus: Διί is his dative, which no dictionary heads, and Δἴ the elided
+    # Δί’ of νὴ Δί’ and μὰ Δί’ with the apostrophe printed as a smooth
+    # breathing (νὴ Δἴ ὅτι, μὰ Δἴ οὐ φαύλων).
+    # Διῖ, which the monotonic key reads as Διί, is the same dative.
+    "Διί": "Ζεύς", "Δἴ": "Ζεύς",
+    # κἀν, καὶ ἐν with its coronis, is no head: the unaccented καν (κΑν,
+    # and ΚΑΝ in capitals) that a row reads so is κἄν, καὶ ἄν, as κἂν reads
+    # (καν ο τοπος ειη που, in a text printed without accents; καν νῦν παρὰ
+    # τῶν ... ἐξευτελίζωμαι, Psellus). The unaccented καν that is καὶ ἐν
+    # before a dative in the same text (καν τω συγκατασκευαζομενω) reads
+    # κἄν too: crasis_in_context() reads καὶ ἐν only from κἀν with its
+    # coronis (#161).
+    "κἀν": "κἄν",
+    # ἁλοσύδνη written with a spacing rough breathing before its own
+    # (Homer's ἁλοσύδνης, of Thetis and Amphitrite).
+    "ʽἁλοσύδνη": "ἁλοσύδνη",
 }
 
 # The late -ιστάω of an -ίστημι (LSJ ἱστάω, a late form of ἵστημι) reads
@@ -280,6 +303,54 @@ REVIEWED_STEM_READINGS = (
     (("εμβάτ", "εμβατῶν$", "εμβατών$", "ενβάτ"), "ἐμβάτη", "ἐμβάτης"),
     (("εμβατα$", "εμβατή$", "εμβατήν$"), "ἐμβάτη", "ἐμβατός"),
     (("εμβάς$",), "ἐμβάτη", "ἐμβαίνω"),
+    # Rows that read words as κέω, burn (#161): Οὕκουν is οὔκουν printed
+    # with a rough breathing, at the head of a sentence (Οὕκουν ἴσον λέγεις
+    # τὸ ἀγέννητον; Οὕκουν σαφῶς λέγει περὶ τοῦ Υἱοῦ), and the capitalized
+    # Κείσθω the imperative of κεῖμαι, let it be laid down, of the
+    # geometers and the logicians (Κείσθω διὰ τὸ β΄ τοῦ α΄ τῶν Εὐκλείδου τῷ
+    # Δ ἴσον τὸ ΒΓ, Archimedes; Κείσθω οὖν τὸ Α τῷ μὲν Β ἐξ ἀνάγκης μηδενὶ
+    # ὑπάρχειν, Alexander), as the lowercase κείσθω reads. The rest of κέω's
+    # forms in the corpus are mostly the ends of words divided at a line
+    # (κοι, κῆς, κει), which no answer fits.
+    (("ουκουν$",), "κέω", "οὔκουν"),
+    (("κεισθ",), "κέω", "κεῖμαι"),
+    # The capitalized Ἁγίας, Ἁγίαν and Ἁγίᾳ, which their rows read as the
+    # name Ἁγίας, are ἅγιος in the names of churches and saints in all but
+    # a few places: τῆς Ἁγίας Σοφίας, εἰς τὴν Ἁγίαν Τριάδα, ἐν τῇ Ἁγίᾳ Σοφίᾳ,
+    # τῆς Ἁγίας Εἰρήνης, τῆς Ἁγίας Γραφῆς (68 of 74 places in the corpus;
+    # the other six are Plutarch's guest Hagias and the like), as the
+    # lowercase ἁγίας, ἁγίαν and ἁγίᾳ read.
+    (("αγια",), "Ἁγίας", "ἅγιος"),
+    # ὐδρος, with a smooth breathing that no word has on its initial υ, is
+    # the lemma a row gives ὑδρα and the capitalized Ὑδρα: they are ὕδρα,
+    # the water serpent, the constellation and the town (ἡ κεφαλὴ τῆς
+    # Ὕδρας, the scholia on Aratus; ὄνομα δὲ ἦν τῷ πολιχνίῳ Ὕδρα, the
+    # proverbs; ὕδρα· ὁ ὕδρος ὄφις, Hesychius), as ὕδρα reads.
+    (("υδρα$",), "ὐδρος", "ὕδρα"),
+    # ἐπαρέσσω/ήγω, the only reading that a monotonic row gives 43 forms of
+    # ἄγω and ἡγέομαι printed with a wrong breathing or accent, is no word
+    # (#164). ἤγουσιν, ἥγουσιν, ἢγουσιν, Ἦγουσιν and their -σι, ἡγουσιν
+    # and ηγουσιν without an accent, and ἤγων, ἥγων, ἢγων and ἣγων, are
+    # ἤγουν, that is, misread in all but a few of their places (mostly the
+    # scholia, the lexica and Eustathius: ἤγουσιν πάντας τοὺς ἑαυτοῦ λόγους
+    # ἀλλήλοις μίγνυσιν; πηγυλῆς, ἥγουσιν παγετὸς; δρακόντια ἤγουσι τὸ
+    # περιεχόμενον; ψιλὸς καθ’ ἡμᾶς, ἤγων θεοφόρος ἄνθρωπος; τῶν
+    # ἐπιγραμμάτων, ἥγων διαίρεσις; παρίσοις ἢγων ὁμοιοτελεύτοις); the
+    # participle ἄγων at a few places of ἤγων is read so too. ἤγεται,
+    # ἥγεται, ἠγέσθαι, ἡγέσθαι, ἡγεσθαι and ἡγεῖσ- are ἡγεῖται and
+    # ἡγεῖσθαι (ψιλὰ ψιλῶν ἤγεται καὶ δασέα δασέων; κυριώτατον δ’ ἥγεται τὸ
+    # ὑφ’ οὗ; οὔτε μὴν ἠγέσθαι ἐπὶ πολὺ τοῦτο συμβῆναι; τῶν λοιπῶν μέγιστα
+    # ἡγέσθαι; ὡς μαινομένην ἡγεῖσ-). The other forms are of either verb,
+    # or of neither (ἠγοῦσι is ἠχοῦσι in two glosses, ἠγούσιν and ἠγέσθω
+    # stand for other verbs), and keep the row's lemma, which the citation
+    # check refuses: the steps after the lookup read them. Two readings are
+    # not reached in the corpus: the lookup without accents reaches ἠγούσιν
+    # as ηγουσιν, which reads ἤγουν, and the final-sigma respelling reaches
+    # ἡγεῖσ as ἡγεῖς, which keeps the row's lemma (it then reads ἄγω).
+    (("ηγούσιν$",), "ἐπαρέσσω/ήγω", "ἐπαρέσσω/ήγω"),
+    (("ήγουσι", "ῆγουσι", "ηγουσιν$", "ηγων$"), "ἐπαρέσσω/ήγω",
+     "ἤγουν"),
+    (("ηγεται$", "ηγεσθαι$", "ηγεισ"), "ἐπαρέσσω/ήγω", "ἡγέομαι"),
 )
 
 # The perfect of αἱρέω and its compounds has ᾑρη- (ἐξῄρηται, ἐξῃρημένον,

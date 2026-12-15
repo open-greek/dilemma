@@ -6,6 +6,257 @@ All notable changes to Dilemma are documented here. The format follows
 
 ## [Unreleased]
 
+This release refuses lemmas with characters that no Greek word has (#164)
+and fixes lemmas that the lookup gives well-formed words of the corpus wrongly
+(#161, #162): `ἄξιος` read as the river `Ἀξιός`, `οὔκουν` and `κεῖμαι` as
+`κέω`, `κἄν` as `κἀν`, `ἅγιος` as the name `Ἁγίας`, `ὕδρα` as `ὐδρος`,
+and Zeus as `Διί` or `διά`. No data file changes: `lookup.db`, the POS
+tables and the Modern tables are those of 1.3.30, and the new readings are
+in the code. Measurements compare it with 1.3.35.
+
+### Measurements
+
+- **Corpus vocabulary** (the 971,963 forms of the `corpus-2026-12-04` form
+  table read with `Dilemma(lang="grc", skip_numeral_ordinals=True).lemmatize_batch()`,
+  counted by corpus tokens):
+  - **Without guessing:** 98 forms (2,975 tokens) change: 80 (2,851)
+    change their lemma, 3 (79) get one and 15 (45) lose one.
+
+    | Kind | Forms | Tokens | Examples |
+    |---|---|---|---|
+    | Lemmas with a Latin i | 6 | 791 | `ἔπειθ` `ἔπειτα` (477, was `ἔπεiθ`), `Ἔπειθ` (8); `ἕστιν` `εἰμί` (289, was `ἕστiν`), `Ἕστιν` (10), `ἓστιν` (5), `Ἕϲτιν` (2) |
+    | Zeus | 2 | 430 | `Διί` `Ζεύς` (404, was `Διί`), `Διῖ` (26) |
+    | Lowercase forms read through Zeus's row | 4 | 56 | `διὶ` `Ζεύς` (40, was `Διί`), `διί` and `διῖ` (7 each), `διῖν` (2): mostly not Zeus (see Known gaps) |
+    | ἄξιος read as the river | 6 | 504 | `ἀξίος` `ἄξιος` (315, was `Ἀξιός`), `ἀξιος` (160), `ἀξίός` (20), `ἀξὶος` (4), `Ἀξίος` (3), `Ἀξιος` (2) |
+    | `ἐπαρέσσω/ήγω` | 38 | 453 | `ἤγουν` for 17 forms (311): `ἤγουσιν` (116), `ἥγουσιν` (40), `ἤγων` (33), `ἤγουσι` (31); `ἡγέομαι` for 8 (83): `ἤγει` (42), `ἥγεται` (13), `ἤγεται` (12); `ἄγω` for 10 (40): `ἤγειν` (16); `ἡγός` for `ἤγω`, `ἤγοι`, `ἤγῳ` (19) |
+    | `κέω` | 3 | 236 | `Οὕκουν` `οὔκουν` (137), `οὕκουν` (31), `Κείσθω` `κεῖμαι` (68) |
+    | `κἀν` | 3 | 232 | `καν` `κἄν` (210), `ΚΑΝ` (21), `κΑν` (1) |
+    | The name `Ἁγίας` | 3 | 74 | `Ἁγίας` `ἅγιος` (37), `Ἁγίαν` (27), `Ἁγίᾳ` (10) |
+    | `ὐδρος` | 2 | 8 | `Ὑδρα` `ὕδρα` (5), `ὑδρα` (3) |
+    | Compounds read through these | 9 | 124 | `κᾄπειθ` `ἔπειτα` (66, had none), `διηγέσθαι`, `διηγέται` and `διηγεσθαι` `διηγέομαι` (29, were `διάγω`), `προηγέσθαι` `προηγέομαι` (8, was `προάγω`), `εἰσῆγεται` and `εἰσῄγεται` `εἰσηγέομαι` (13, had none), `ἐξήγεται` and `ἐξηγεται` `ἐξηγέομαι` (8, were `ἐξάγω`) |
+    | Other lemmas with a foreign character | 7 | 22 | `ὑπερέσχεθεν` and `ὑπέρσχεθε` `ὑπερέχω` (8, was `ὑπερσχέθω%`), `ἁλοσύδνης`, `ἀλοσύδνης` and `ἁλοϲύδνηϲ` `ἁλοσύδνη` (8, was `ʽἁλοσύδνη`), `ἀποβρέξαντες` `ἀποβρέχω` (4, was `ἀπoβρέχω` with a Latin o), `πταρὼν` `πτάρνυμαι` (2, was `πταίρω%`) |
+    | Lose their answer | 15 | 45 | `ἡγομένη`, `ἡγομένων`, `ηγόμενον`, `ἡγόμενος` and `ἤγουεν` (18, were `ἐπαρέσσω/ήγω`); `ριτῶν`, `ρίτην`, `ρίτων` and three more (16, ends of divided words, were `ὁμοκο<υ>ρίτης`); `Οὕχουν` (5, was `κέω`); `εἴκοσιτρεῖς` (was `εἴκοσι.τρεῖς`), `εὐπειθ` (was `εὐπεiθ`), `ἔκιξε` (was `κίκω%`), 2 each |
+
+  - **With guessing:** 88 of the 98 forms change (2,909 tokens), and
+    `ριττὴν` (2) loses its answer. Two control samples (200,000 unchanged
+    forms and 20,000 unanswered forms) match 1.3.35.
+
+- **Corpus annotations, without guessing** (the 3,123,277 token and UPOS
+  pairs of the `corpus-2026-12-04` annotation sidecars, 81.4 million
+  tokens, read with
+  `Dilemma(lang="all", resolve_articles=True).lemmatize_batch_pos(guess=False)`):
+  260 pairs (2,292 tokens) change: 163 (2,105) change their lemma, 21
+  (67) get one and 76 (120) lose one.
+
+    | Kind | Pairs | Tokens | Examples |
+    |---|---|---|---|
+    | Zeus | 4 | 555 | `Διί` PROPN `Ζεύς` (492, was `Διί`), `Δἴ` PROPN (36, was `διά`), `Διῖ` PROPN (26), `Δἶ` PROPN |
+    | Lowercase forms read through Zeus's row | 11 | 54 | `διὶ` ADP `Ζεύς` (35, was `Διί`), `διῖ` VERB (6), `διί` VERB and `διὶ` VERB (3 each), `διῖν` NOUN and VERB: mostly not Zeus (see Known gaps) |
+    | `ἐπαρέσσω/ήγω` | 93 | 520 | `ἤγουσιν` VERB `ἤγουν` (116), `ἤγει` VERB `ἡγέομαι` (43), `ἥγουσιν` (40), `ἤγων` (31); 17 pairs (32 tokens) lose it: `ἡγομένη`, `ἡγομένων`, `ἡγόμενος` and the like |
+    | Numerals read with a Beta Code `#` | 9 | 363 | `δʹ` NUM itself (118, was `δ#`), `γʹ` (105), `βʹ` (75), `αʹ` (55) |
+    | `κέω` | 13 | 197 | `Οὕκουν` ADV `οὔκουν` (87), PROPN (30), INTJ (12); `οὕκουν` VERB (21); `Κείσθω` PROPN `Κεῖμαι` (16); `κείσθων` VERB `κεῖμαι` (6); `Οὕχουν` PROPN and ADV lose it (5) |
+    | `κἀν` | 12 | 185 | `καν` NOUN `κἄν` (112), `ΚΑΝ` PROPN (26), `καν` PART (24) and SCONJ (14) |
+    | The name `Ἁγίας` | 3 | 76 | `Ἁγίας` PROPN `Ἅγιος` (38, was `Ἀγίας`), `Ἁγίαν` PROPN (27), `Ἁγίᾳ` PROPN (11, was `Ἁγία`) |
+    | ἄξιος | 3 | 71 | `ἀξίος` NOUN `ἄξιος` (39, was `Ἀξιός`), `ἀξιος` NOUN (30), `ἀξίος` VERB (2) |
+    | Compounds read through these | 19 | 72 | `διηγέσθαι` VERB `διηγέομαι` (16, was `διάγω`), `διηγέται` NOUN (13), `προηγέσθαι` VERB `προηγέομαι` (8), `εἰσῆγεται` and `εἰσῄγεται` VERB `εἰσηγέομαι` (13, had none), `ἐξήγεται` VERB `ἐξηγέομαι` (6, was `ἐξάγω`); `συνῆγεται` VERB `συνηγέομαι` and `ἐξῆγεται` VERB `ἐξηγέομαι` (1 each, were `συνάγω` and `ἐξάγω`, which they are: see Known gaps) |
+    | `ἕστιν` under other tags | 6 | 26 | `ἕστιν` NOUN `εἰμί` (10), `Ἕστιν` PROPN (9), `Ἕϲτιν` PROPN (4): they had none |
+    | `ὕδρος` | 2 | 6 | `Ὑδρα` PROPN `ὕδρα` (5), `ὑδρα` ADJ |
+    | Other lemmas with a foreign character | 34 | 98 | `βλοσυρῶπις` and `γλαυκώπιδος` ADJ `βλοσυρῶπις` and `γλαυκῶπις` (13 each, were `βλοσυρω~πις`, `γλαυκω~πις`), `ὑπερέσχεθεν` VERB `ὑπερέχω` (7), `ἀποβρέξαντες` VERB `ἀποβρέχω` (5), `κομπολακύθου` NOUN `κομπολακύθης` (4, was `κομπολάκυθος/κομπολακύθης`); 14 pairs (24 tokens) lose their answer: the ends of words read `ὁμοκο<υ>ρίτης`, `εἴκοσιτρεῖς` NUM, `Πραινεστίους` PROPN (`Πραινέστiος`, with a Latin i), `Ἀλβινοουανὸν` and `Ἰλεργητῶν` PROPN |
+    | Numerals joined to a word | 50 | 67 | 43 pairs (59 tokens) lose their answer: `1η` X (3, was `1ος`), `5Ἡς` NOUN (3, was `5ος`), `20ὁ` DET, `2ἡ` DET, `6οὐ` ADV and the like; `17᾽` X and the other numerals with a mark read themselves (were `17ος`) |
+    | `δἶ` | 1 | 2 | `δἶ` CCONJ `διό` (was `διά`): δῖ’, the elided δῖα, at its places |
+
+- **Corpus annotations, with guessing:** 232 of the 260 pairs change
+  (2,205 tokens); 13 get an answer and 5 lose one. Of a sample of 20,000
+  pairs without an answer when not guessing, 695 (920 tokens) lose the
+  model's guess, all of them strings that the new check refuses: Latin
+  letters (`προσηκhein`, `Báττου`), digits (`Ἀριμασπεῖα1`, `10λιστος`),
+  markup and brackets (`<i>Νοσφίσσεται.</i>`, `διεξερχόμεθα<sup>9</sup>`,
+  `ὑπέκειτ]ο`) and words joined by dots (`σκοπίαζε.Κυθείρην`); the
+  model answers 17,817 of the 20,000 (18,512 in 1.3.35). A control sample
+  of 20,000 unchanged pairs matches 1.3.35.
+- **Benchmarks:** `bench_fast.py`, the regression gate and
+  `eval_gorman_gold.py` give the same output as for 1.3.35. `eval_dbbe.py`
+  changes 23 of its 8,342 tokens, with and without gold POS: lacunose
+  forms with `(...)` (`ψυχ(...)`, `(...)ντίλυτρον`, `μελι(...)α`), which
+  returned themselves, get no answer. One of them, `μελι(...)α`, has
+  itself as its gold lemma, so the interjections lose a token (strict
+  80.8% to 76.9%), the monotonic score without POS goes from 87.3% to
+  87.2%, and the other overall scores are unchanged.
+- **Annotation evaluation** (the evaluation of the 1.3.28 rebuild rerun
+  with this code): every prediction is the same as 1.3.35's
+  (Gorman test 95.98% folded, DBBE 7,411 of 8,299, synthetic OCR 4,683 of
+  5,025).
+
+### Changed
+
+- **Lemmas with a character that no Greek word has are refused** (#164).
+  The citation check now refuses a Greek lemma (one with a Greek letter)
+  that has a Latin or other foreign letter (`ἔπεiθ`, `ἀπoβρέχω`), a digit,
+  a bracket (`ὁμοκο<υ>ρίτης`, `πριμ(μ)ικήριος`), a slash
+  (`ἐπαρέσσω/ήγω`), a percent sign (`ὑπερσχέθω%`), a dot
+  (`εἴκοσι.τρεῖς`), an asterisk, a Beta Code tilde (`γλαυκω~πις`, a
+  POS-table cell), the Greek question mark or raised dot joined to a word
+  (`·εἰμί`), or a space that does not stand between two words; the
+  reason is `non_greek_character`.
+  Allowed are the letters, combining marks and spacing marks of the Greek
+  blocks, the hyphen, the apostrophes of elision, the numeral signs (`ʹ`,
+  `´`, `∠` and the Ancient Greek Numbers block, so `γ∠` and `ϟϛʹ` keep
+  their answers), and a space between two words (the phrases of the
+  lookup, `Κοίλη Συρία`). A lemma with no Greek letter is not a Greek
+  lemma and is not checked. Digits at the head of a word are allowed
+  under `lang="el"` and the Triantafyllidis convention, for the Modern
+  ordinals and compounds written with a numeral (`1η` reads `1ος`,
+  `22χρονη` `22χρονος`), and refused otherwise: in Ancient Greek they are a
+  line number or a numeral joined to the next word (`20ὁ`, `2ἡ`, `1η`,
+  `5Ἡς` read `20ος`, `2ος`, `1ος`, `5ος` in 1.3.35 and now get no answer
+  without guessing). A refused lookup answer leaves the word to the steps
+  after the lookup, as the other citation checks do, so
+  `ἀποβρέξαντες` reads `ἀποβρέχω` from its morphology and
+  `γλαυκώπιδος` ADJ and `βλοσυρῶπις` ADJ read `γλαυκῶπις` and
+  `βλοσυρῶπις` as they do untagged. The forms of the debris of #164 that
+  returned themselves with guessing (`131.κατέπηξε`, `ἡμ[ῖν`,
+  `139,17)δέκα`) get no answer; nonlexical tokens (sigla, numerals and
+  symbols: `Γ∠`, `Β△`, `Σ¹`, `῾`) still return themselves.
+
+### Fixed
+
+- **`ἔπεiθ` and `ἕστiν`**, lemmas with a Latin i (#164), read `ἔπειτα`
+  and `εἰμί`: `ἔπειθ` is ἔπειθ’, the elided ἔπειτα before a rough
+  breathing, whose mark the tokenizer left apart (ἔπειθ’ ὁ μὲν Ἰξίων,
+  ἔπειθ’ ὅσοι παρῆσαν), and `ἕστιν`, `Ἕστιν` and `ἓστιν` are ἔστιν printed
+  with a rough breathing (οὐκ ἕστιν, ἕστιν οὖν εἰπεῖν), as they read
+  tagged ADV and VERB. Through the same row `κᾄπειθ`, κἄπειτ’ (66 tokens,
+  Galen: κᾄπειθ’ οὕτως), now reads `ἔπειτα`, as the crasis words read
+  their second word.
+- **`ἐπαρέσσω/ήγω`**, the only reading that a monotonic row gave 43 forms
+  of ἄγω and ἡγέομαι printed with a wrong breathing or accent (#164):
+  `ἤγουσιν`, `ἥγουσιν`, `ἢγουσιν`, `Ἦγουσιν`, `ἦγουσιν`, the unaccented
+  `ἡγουσιν` and their -σι, and `ἤγων`, `ἥγων`, `ἢγων` and `ἣγων` read
+  `ἤγουν`, which they are, misread, at all but a few of their places (the
+  scholia, the lexica and Eustathius: ἤγουσιν πάντας τοὺς ἑαυτοῦ λόγους
+  ἀλλήλοις μίγνυσιν; πηγυλῆς, ἥγουσιν παγετὸς; ψιλὸς καθ’ ἡμᾶς, ἤγων
+  θεοφόρος ἄνθρωπος; παρίσοις ἢγων ὁμοιοτελεύτοις); `ἤγεται`, `ἥγεται`,
+  `ἠγέσθαι`, `ἡγέσθαι` and `ἡγεσθαι` read `ἡγέομαι` (ψιλὰ ψιλῶν ἤγεται
+  καὶ δασέα δασέων; τῶν λοιπῶν μέγιστα ἡγέσθαι). The other forms, of
+  either verb or of neither, are left to the steps after the lookup, which
+  read most of them `ἄγω` or `ἡγέομαι` (see Known gaps). Compounds read
+  through these rows now get their own verb without guessing: `διηγέσθαι`
+  and `διηγέται` `διηγέομαι` (were `διάγω`), `προηγέσθαι` `προηγέομαι` (was
+  `προάγω`), `ἐξήγεται` `ἐξηγέομαι` (was `ἐξάγω`), `εἰσῆγεται` and
+  `εἰσῄγεται` `εἰσηγέομαι` (had none; ταύτην εἰσῆγεται τὴν συμβουλήν,
+  Chrysostom; φυγὴν κακοῦ εἰσῄγεται, Nicolaus). With guessing the model's
+  answers stand for the last three: `ἐξήγεται` still reads `ἐξάγω`, and
+  `εἰσῆγεται` and `εἰσῄγεται` read `εἰσάγω`.
+- **ἄξιος read as the river Ἀξιός** (#162): `ἀξίος`, `ἀξιος` and `ἀξίός`,
+  which the steps without accents read as the river, are reviewed forms
+  of `ἄξιος`: ἄξιος printed with the accent on -ί- (ὅταν μεγάλων ἀξίος ὦν,
+  Andronicus), without it (ἀξιος ὢν ἀγαθῶν; δίκης ἀξιος εἶ), or ἄξιός
+  before an enclitic with its first accent on -ί- (θεραπείας ἀξίός ἐστι,
+  Chrysostom). The river keeps its own rows (`Ἀξιός`, `Ἀξιοῦ`, `Ἀξιῷ`).
+- **Rows that read words as `κέω`, burn** (#161): `Οὕκουν` (137 tokens)
+  and `οὕκουν` read `οὔκουν`, printed with a rough breathing (Οὕκουν ἴσον
+  λέγεις τὸ ἀγέννητον;), and `Κείσθω` (68) `κεῖμαι`, the imperative of the
+  geometers and the logicians (Κείσθω διὰ τὸ β΄ τοῦ α΄ τῶν Εὐκλείδου τῷ Δ
+  ἴσον τὸ ΒΓ, Archimedes), as the lowercase `κείσθω` reads. `Οὕχουν` (5),
+  οὐκοῦν or οὔκουν at its places, which reached `κέω` through the
+  Byzantine respelling, now gets no answer.
+- **`κἀν`, καὶ ἐν with its coronis, is no head**: `καν` (210 tokens),
+  `ΚΑΝ` and `κΑν`, which a row read so, read `κἄν`, as `κἂν` does (καν ο
+  τοπος ειη που, in a text printed without accents). The 1.3.35 Known gaps
+  listed them. `κἀν` itself still reads `ἐν` through the crasis table, and
+  `crasis_in_context()` reads καὶ ἐν from the next word as before.
+- **`Ἁγίας`, `Ἁγίαν` and `Ἁγίᾳ`**, which their rows read as the name
+  `Ἁγίας`, read `ἅγιος`, as their lowercase forms do: τῆς Ἁγίας Σοφίας, εἰς
+  τὴν Ἁγίαν Τριάδα, ἐν τῇ Ἁγίᾳ Σοφίᾳ (68 of their 74 places). #162 listed
+  `Ἁγίαν` PROPN reading `Ἀγίας`.
+- **`Ὑδρα` and `ὑδρα`** read `ὕδρα` (were `ὐδρος`, with a smooth breathing
+  no word has on its initial υ): the water serpent, the constellation and
+  the town (ἡ κεφαλὴ τῆς Ὕδρας, the scholia on Aratus; ὄνομα δὲ ἦν τῷ
+  πολιχνίῳ Ὕδρα). #162 listed `Ὑδρα` PROPN reading `ὕδρος`.
+- **Zeus**: `Διί` and `Διῖ` read `Ζεύς` (were `Διί`, his dative, which no
+  dictionary heads), and `Δἴ` reads `Ζεύς` under every
+  tag: it is the elided Δί’ of νὴ Δί’ and μὰ Δί’ with the apostrophe
+  printed as a smooth breathing on the accented ι (νὴ Δἴ ὅτι), and PROPN
+  read it as the elided `δι’`, `διά`. An elided preposition or particle
+  keeps no accent before its mark, so the function-word reading of an
+  elided word now refuses a final vowel with a breathing and an accent.
+  `Δι’` PROPN still reads `διά` (#159).
+- **`ʽἁλοσύδνη`**, with a spacing rough breathing before its own, reads
+  `ἁλοσύδνη` (Homer's ἁλοσύδνης, of Thetis and Amphitrite).
+
+### Known gaps
+
+- **`Ἀξίος` capitalized** reads `ἄξιος` (3 tokens): at two of its three
+  places it is the river, quoted by Eustathius (τὸν δ’ Ἀξιὸς εὐρυρέεθρος
+  γείνατο, Il. 21.141), at the third ἄξιος (Chrysostom). The reviewed forms
+  are lowercase, and the river's own rows are capitalized.
+- **`ΚΑΝ`** (21 tokens) reads `κἄν`. That is right at about ten of its
+  places, κἂν in capitals in headings (Tzetzes' chapter headings: ΠΕΡΙ
+  ΤΟΥ, ΜΗΔΕ ΚΑΝ ΤΟΙΣ ΚΑΚΟΙΣ ΕΙΝΑΙ ΚΑΚΟΝ; Stobaeus: ΚΑΝ ΜΗ ΛΑΜΠΡΩΝ ΩΣΙ;
+  Porphyry: ΚΑΝ ΤΟΥ ΑΕΡΟΣ ΧΩΡΙΣΗΣ), and wrong at about nine, where it is
+  the label of a figure (τὸ ΚΑΝ τρίγωνον, Apollonius' Conics; ἡ ὑπὸ ΚΑΝ,
+  Ptolemy), which no lemma fits. The rest are papyrus fragments of
+  Philodemus and a garbled line.
+- **The unaccented `καν` that is καὶ ἐν** before a dative (καν τω
+  συγκατασκευαζομενω, in the text printed without accents) reads `κἄν`
+  with the other `καν`: `crasis_in_context()` reads καὶ ἐν only from `κἀν`
+  with its coronis.
+- **The lowercase forms that Zeus's row reads** (`διὶ`, `διί`, `διῖ`,
+  `διῖν`; 56 tokens, tagged 54) read `Ζεύς`, but they are mostly other
+  words misread: about 3 of the 39 places of `διὶ` are Zeus
+  (ἐπευξάμενος διὶ πατρὶ; τῷ διὶ ἀνέστησεν), the rest διά, διό, δεῖ or
+  ὅτι (διὶ τοῦτο, διὶ τὸ μὴ δύνασθαι, ἀλλὰ διὶ μένειν); `διί` is Zeus at
+  one of its 7 places (Lydus), and `διῖ` and `διῖν` are δεῖ, διά and
+  δεῖν. `διὶ` ADP (35 tokens) reads `Ζεύς` too. In 1.3.35 they read
+  `Διί`, so none of them was right before.
+- **`συνῆγεται` and `ἐξῆγεται`** VERB (1 token each) are συνάγεται (ἐν ᾧ
+  συνῆγεται, Athanasius) and ἐξάγεται (a variant in Photius' apparatus),
+  and now read `συνηγέομαι` and `ἐξηγέομαι` through the new ἡγέομαι
+  reading (they read `συνάγω` and `ἐξάγω`).
+- **The name Hagias**: about six of the 74 places of `Ἁγίας`, `Ἁγίαν` and
+  `Ἁγίᾳ` are the name (Plutarch's guest), now read `ἅγιος`. Tagged PROPN
+  they read the capitalized twin `Ἅγιος`, as `Μέλαινά` PROPN reads `Μέλας`.
+- **The rest of `ἐπαρέσσω/ήγω`'s forms** read what the steps after the
+  lookup give them: `ἤγει` (42 tokens) and `ἥγει` `ἡγέομαι` and `ἤγειν`
+  (16) `ἄγω`, though their places are of either verb; `ἤγω`, `ἤγοι` and
+  `ἤγῳ` (19) `ἡγός`, a rare head of LSJ, through the orthographic fallback
+  (`ἤγω` is ἐγώ at three of its five places read; `ἤγοι` is a garbled line
+  of the Anthology); `ἠγοῦσι` (ἠχοῦσι in two glosses), `ἠγέσθω` (ἠνέσχετο
+  misread) and `ἡγεῖσ`- (ἡγεῖσθαι divided at a line end) `ἄγω`;
+  `ἠγούσιν` (3), another verb at its places, `ἤγουν` through the lookup
+  without accents. The participles `ἡγομένη`, `ἡγομένων`, `ἡγόμενος` and
+  `ηγόμενον`, which are ἡγουμένη or ἀγομένη, get no answer.
+- **Under PROPN the capitalized twin wins**, as for `Μέλαινά` PROPN in
+  1.3.35: `Ἁγίας`, `Ἁγίαν` and `Ἁγίᾳ` PROPN read `Ἅγιος`, and `Κείσθω`
+  PROPN (16 tokens) `Κεῖμαι`.
+- **Lemmas of the POS tables with a Latin letter** are refused and not
+  yet respelled: `Βυζάντιον` NOUN (6 tokens) reads `Βυζάντιος` through a
+  later step (its cell was `Βυζάντιοv`, with a Latin v), and
+  `Πραινεστίους`, `Ἀλβινοουανὸν` and `Ἰλεργητῶν` PROPN get no answer
+  tagged.
+- **`δἶ`** (δῖ’, the elided δῖα: λειρίου δῖ’ Ἀφροδίτη, Athenaeus; καὶ δῖ’
+  Ἐνυώ, Lycophron) reads `διό` tagged CCONJ (it read `διά`).
+- **Debris under guessing:** a lemma that the new check refuses leaves the
+  word to the model when guessing is on, which guesses for words that are
+  none: with `guess=True` and tagged as the annotations tag them (`20ὁ`
+  and `2ἡ` DET, `1η` DET, `5Ἡς` DET, `εἴκοσιτρεῖς` NUM), `20ὁ` and `2ἡ` read `ὅς`, `1η` `ἵημι`, `5Ἡς`
+  `Ηώς` and `εἴκοσιτρεῖς` `εἴκω` (they read `20ος`, `2ος`, `1ος`, `5ος`
+  and `εἴκοσι.τρεῖς` in 1.3.35). A word inside the debris is not read:
+  `μᾶλλο]ν` still reads `Μάλλος` and `θε)ὸς` `ὅς` with guessing (#164).
+- **What the check does not reach**: it runs only where a citation lemma
+  is checked, so the answers that are the word itself are not refused.
+  Sigla and symbols that the nonlexical step returns as they are (`Γ∠`,
+  `Β△`, `Σ¹`) keep their answers. In the tagged call every token tagged X
+  or PUNCT still returns itself, or itself with a final sigma, whatever its
+  characters: 4,624 pairs (15,784 tokens) of the `corpus-2026-12-04`
+  sidecars, such as `'Antexnnpaτixòv` X, `1.19τ` PUNCT, `0d.ζ` PUNCT and
+  `Lσ` X (`Lς`). So do the bracketed elided words under lexical tags
+  (`<δ’>`, `<δ᾽>`, `<θ᾽>` and `<τ᾽>` CCONJ, `<μ᾽>` and `<σ᾽>` PRON, `<γ᾽>`
+  ADV; 7 pairs, 17 tokens) and `ΚG` PROPN (#164).
+- **The tables still hold the refused lemmas**: the check runs when a
+  lemma is given, and the build does not yet refuse them (no data file
+  changes in this release).
+
 ## [1.3.35] - 2026-12-02
 
 This release fixes answers of 1.3.34 found wrong or doubtful in the corpus
