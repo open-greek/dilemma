@@ -6,6 +6,8 @@ All notable changes to Dilemma are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.36] - 2026-12-14
+
 This release refuses lemmas with characters that no Greek word has (#164)
 and fixes lemmas that the lookup gives well-formed words of the corpus wrongly
 (#161, #162): `ἄξιος` read as the river `Ἀξιός`, `οὔκουν` and `κεῖμαι` as
@@ -4548,6 +4550,7 @@ First stable release.
   is replaced by the AGDT original (CC BY-SA), and the NonCommercial GLAUx and
   PTA texts are filtered out. See NOTICE for the full per-source list.
 
+[1.3.36]: https://github.com/open-greek/dilemma/releases/tag/1.3.36
 [1.3.35]: https://github.com/open-greek/dilemma/releases/tag/1.3.35
 [1.3.34]: https://github.com/open-greek/dilemma/releases/tag/1.3.34
 [1.3.33]: https://github.com/open-greek/dilemma/releases/tag/1.3.33
