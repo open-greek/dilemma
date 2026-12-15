@@ -71,8 +71,10 @@ REVIEWED_LEMMA_RESPELLINGS = {
     # κἀν, καὶ ἐν with its coronis, is no head: the unaccented καν (κΑν,
     # and ΚΑΝ in capitals) that a row reads so is κἄν, καὶ ἄν, as κἂν reads
     # (καν ο τοπος ειη που, in a text printed without accents; καν νῦν παρὰ
-    # τῶν ... ἐξευτελίζωμαι, Psellus); the καὶ ἐν before a dative
-    # (καν τω συγκατασκευαζομενω) is crasis_in_context()'s (#161).
+    # τῶν ... ἐξευτελίζωμαι, Psellus). The unaccented καν that is καὶ ἐν
+    # before a dative in the same text (καν τω συγκατασκευαζομενω) reads
+    # κἄν too: crasis_in_context() reads καὶ ἐν only from κἀν with its
+    # coronis (#161).
     "κἀν": "κἄν",
     # ἁλοσύδνη written with a spacing rough breathing before its own
     # (Homer's ἁλοσύδνης, of Thetis and Amphitrite).

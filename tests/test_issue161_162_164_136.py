@@ -80,8 +80,11 @@ def test_foreign_digits(lemma, ancient, modern):
     ("ἥγεται", "ἐπαρέσσω/ήγω", "ἡγέομαι"),
     ("ἠγέσθαι", "ἐπαρέσσω/ήγω", "ἡγέομαι"),
     ("ἡγεσθαι", "ἐπαρέσσω/ήγω", "ἡγέομαι"),
-    ("ἡγεῖσ", "ἐπαρέσσω/ήγω", "ἡγέομαι"), ("ἢγων", "ἐπαρέσσω/ήγω", "ἤγουν"),
+    ("ἢγων", "ἐπαρέσσω/ήγω", "ἤγουν"),
     ("ηγουσιν", "ἐπαρέσσω/ήγω", "ἤγουν"), ("ἦγουσι", "ἐπαρέσσω/ήγω", "ἤγουν"),
+    # The respelling of ἡγεῖσ and ἠγούσιν, which the lookup does not reach
+    # with this row: ἡγεῖσ reads ἄγω and ἠγούσιν ἤγουν (test_untagged_answers).
+    ("ἡγεῖσ", "ἐπαρέσσω/ήγω", "ἡγέομαι"),
     # Forms of other words, left to the steps after the lookup.
     ("ἠγούσιν", "ἐπαρέσσω/ήγω", "ἐπαρέσσω/ήγω"),
     ("ἠγοῦσι", "ἐπαρέσσω/ήγω", "ἐπαρέσσω/ήγω"),
@@ -175,6 +178,10 @@ _UNTAGGED = [
     # and ἔπειτα.
     ("διηγέσθαι", "διηγέομαι"), ("εἰσῄγεται", "εἰσηγέομαι"),
     ("κᾄπειθ", "ἔπειτα"),
+    # Forms of ἐπαρέσσω/ήγω read by other steps (Known gaps): ἡγεῖσ, the
+    # final-sigma respelling ἡγεῖς, keeps the row's lemma and reads ἄγω;
+    # ἠγούσιν reads ἤγουν through the lookup without accents.
+    ("ἡγεῖσ", "ἄγω"), ("ἠγούσιν", "ἤγουν"),
     # Punctuation and asterisks joined to a word get no answer.
     (";αὐτοῖς", None), ("·ἔσεσθαι", None), ("*εἰκέσθω", None),
 ]
