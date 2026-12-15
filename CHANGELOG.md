@@ -36,6 +36,10 @@ in the code. Measurements compare it with 1.3.35.
     | Other lemmas with a foreign character | 7 | 22 | `ὑπερέσχεθεν` and `ὑπέρσχεθε` `ὑπερέχω` (8, was `ὑπερσχέθω%`), `ἁλοσύδνης`, `ἀλοσύδνης` and `ἁλοϲύδνηϲ` `ἁλοσύδνη` (8, was `ʽἁλοσύδνη`), `ἀποβρέξαντες` `ἀποβρέχω` (4, was `ἀπoβρέχω` with a Latin o), `πταρὼν` `πτάρνυμαι` (2, was `πταίρω%`) |
     | Lose their answer | 15 | 45 | `ἡγομένη`, `ἡγομένων`, `ηγόμενον`, `ἡγόμενος` and `ἤγουεν` (18, were `ἐπαρέσσω/ήγω`); `ριτῶν`, `ρίτην`, `ρίτων` and three more (16, ends of divided words, were `ὁμοκο<υ>ρίτης`); `Οὕχουν` (5, was `κέω`); `εἴκοσιτρεῖς` (was `εἴκοσι.τρεῖς`), `εὐπειθ` (was `εὐπεiθ`), `ἔκιξε` (was `κίκω%`), 2 each |
 
+  - **With guessing:** 88 of the 98 forms change (2,909 tokens), and
+    `ριττὴν` (2) loses its answer. Two control samples (200,000 unchanged
+    forms and 20,000 unanswered forms) match 1.3.35.
+
 - **Corpus annotations, without guessing** (the 3,123,277 token and UPOS
   pairs of the `corpus-2026-12-04` annotation sidecars, 81.4 million
   tokens, read with
@@ -59,6 +63,15 @@ in the code. Measurements compare it with 1.3.35.
     | Numerals joined to a word | 50 | 67 | 43 pairs (59 tokens) lose their answer: `1η` X (3, was `1ος`), `5Ἡς` NOUN (3, was `5ος`), `20ὁ` DET, `2ἡ` DET, `6οὐ` ADV and the like; `17᾽` X and the other numerals with a mark read themselves (were `17ος`) |
     | `δἶ` | 1 | 2 | `δἶ` CCONJ `διό` (was `διά`): δῖ’, the elided δῖα, at its places |
 
+- **Corpus annotations, with guessing:** 232 of the 260 pairs change
+  (2,205 tokens); 13 get an answer and 5 lose one. Of a sample of 20,000
+  pairs without an answer when not guessing, 695 (920 tokens) lose the
+  model's guess, all of them strings that the new check refuses: Latin
+  letters (`προσηκhein`, `Báττου`), digits (`Ἀριμασπεῖα1`, `10λιστος`),
+  markup and brackets (`<i>Νοσφίσσεται.</i>`, `διεξερχόμεθα<sup>9</sup>`,
+  `ὑπέκειτ]ο`) and words joined by dots (`σκοπίαζε.Κυθείρην`); the
+  model answers 17,817 of the 20,000 (18,512 in 1.3.35). A control sample
+  of 20,000 unchanged pairs matches 1.3.35.
 - **Benchmarks:** `bench_fast.py`, the regression gate and
   `eval_gorman_gold.py` give the same output as for 1.3.35. `eval_dbbe.py`
   changes 23 of its 8,342 tokens, with and without gold POS: lacunose
